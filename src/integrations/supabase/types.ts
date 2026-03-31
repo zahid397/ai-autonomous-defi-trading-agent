@@ -14,7 +14,159 @@ export type Database = {
   }
   public: {
     Tables: {
-      [_ in never]: never
+      agent_identity: {
+        Row: {
+          address: string
+          created_at: string
+          id: string
+          metadata: Json | null
+          name: string | null
+          registered_at: string
+        }
+        Insert: {
+          address: string
+          created_at?: string
+          id?: string
+          metadata?: Json | null
+          name?: string | null
+          registered_at?: string
+        }
+        Update: {
+          address?: string
+          created_at?: string
+          id?: string
+          metadata?: Json | null
+          name?: string | null
+          registered_at?: string
+        }
+        Relationships: []
+      }
+      reputation_logs: {
+        Row: {
+          calculated_at: string
+          created_at: string
+          drawdown: number | null
+          id: string
+          profit_factor: number | null
+          score: number | null
+          sharpe_ratio: number | null
+          status: string | null
+          total_trades: number | null
+          win_rate: number | null
+        }
+        Insert: {
+          calculated_at?: string
+          created_at?: string
+          drawdown?: number | null
+          id?: string
+          profit_factor?: number | null
+          score?: number | null
+          sharpe_ratio?: number | null
+          status?: string | null
+          total_trades?: number | null
+          win_rate?: number | null
+        }
+        Update: {
+          calculated_at?: string
+          created_at?: string
+          drawdown?: number | null
+          id?: string
+          profit_factor?: number | null
+          score?: number | null
+          sharpe_ratio?: number | null
+          status?: string | null
+          total_trades?: number | null
+          win_rate?: number | null
+        }
+        Relationships: []
+      }
+      signals: {
+        Row: {
+          confidence: number | null
+          created_at: string
+          generated_at: string
+          id: string
+          pair: string
+          price: number | null
+          signal: string
+          source: string | null
+        }
+        Insert: {
+          confidence?: number | null
+          created_at?: string
+          generated_at?: string
+          id?: string
+          pair: string
+          price?: number | null
+          signal: string
+          source?: string | null
+        }
+        Update: {
+          confidence?: number | null
+          created_at?: string
+          generated_at?: string
+          id?: string
+          pair?: string
+          price?: number | null
+          signal?: string
+          source?: string | null
+        }
+        Relationships: []
+      }
+      trades: {
+        Row: {
+          action: string
+          created_at: string
+          entry_price: number | null
+          executed_at: string
+          execution_time: string | null
+          fees: number | null
+          id: string
+          kraken_response: Json | null
+          pair: string
+          reason: string | null
+          size: number
+          slippage: number | null
+          status: string
+          stop_loss: number | null
+          take_profit: number | null
+        }
+        Insert: {
+          action: string
+          created_at?: string
+          entry_price?: number | null
+          executed_at?: string
+          execution_time?: string | null
+          fees?: number | null
+          id?: string
+          kraken_response?: Json | null
+          pair: string
+          reason?: string | null
+          size: number
+          slippage?: number | null
+          status?: string
+          stop_loss?: number | null
+          take_profit?: number | null
+        }
+        Update: {
+          action?: string
+          created_at?: string
+          entry_price?: number | null
+          executed_at?: string
+          execution_time?: string | null
+          fees?: number | null
+          id?: string
+          kraken_response?: Json | null
+          pair?: string
+          reason?: string | null
+          size?: number
+          slippage?: number | null
+          status?: string
+          stop_loss?: number | null
+          take_profit?: number | null
+        }
+        Relationships: []
+      }
     }
     Views: {
       [_ in never]: never
