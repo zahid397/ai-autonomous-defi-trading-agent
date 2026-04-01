@@ -1,118 +1,136 @@
 import { useState } from "react";
-import { Panel } from "@/components/apex/Panel";
-import { HexButton } from "@/components/apex/HexButton";
-import { GlowButton } from "@/components/apex/GlowButton";
-import { PAIRS, BASE_PRICES } from "@/config/mockData";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
+import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import { useTrades } from "@/hooks/use-trades";
 
 export default function Trades() {
-  const [pair, setPair] = useState("BTC/USDT");
-  const [action, setAction] = useState<"BUY" | "SELL">("BUY");
-  const [size, setSize] = useState("5.0");
-  const [generating, setGenerating] = useState(false);
-  const [intent, setIntent] = useState<null | { signal: string; entry: number; stop: number; target: number; reason: string }>(null);
-  const [executing, setExecuting] = useState(false);
-  const [executed, setExecuted] = useState(false);
+  const { data: trades = [], isLoading } = useTrades(100);
+  const [filterPair, setFilterPair] = useState<string>("all");
+  const [filterAction, setFilterAction] = useState<string>("all");
+  const [selectedTrade, setSelectedTrade] = useState<typeof trades[0] | null>(null);
 
-  const generateIntent = () => {
-    setGenerating(true);
-    setTimeout(() => {
-      const entry = BASE_PRICES[pair];
-      setIntent({
-        signal: action,
-        entry,
-        stop: +(entry * (action === "BUY" ? 0.97 : 1.03)).toFixed(2),
-        target: +(entry * (action === "BUY" ? 1.06 : 0.94)).toFixed(2),
-        reason: "> PRISM momentum crossover detected. RSI oversold bounce. Volume surge confirmed._",
-      });
-      setGenerating(false);
-    }, 800);
-  };
+  const pairs = [...new Set(trades.map((t) => t.pair))];
 
-  const executeTrade = () => {
-    setExecuting(true);
-    setExecuted(false);
-    setTimeout(() => {
-      setExecuting(false);
-      setExecuted(true);
-    }, 1500);
-  };
+  const filtered = trades.filter((t) => {
+    if (filterPair !== "all" && t.pair !== filterPair) return false;
+    if (filterAction !== "all" && t.action !== filterAction) return false;
+    return true;
+  });
 
   return (
-    <div className="space-y-4" style={{ animation: "fadeIn 0.4s ease-out" }}>
-      <div className="grid lg:grid-cols-2 gap-4">
-        <Panel title="TRADE INTENT GENERATOR">
-          <div className="p-4 space-y-4">
-            <div className="flex gap-2 flex-wrap">
-              {PAIRS.map((p) => (
-                <HexButton key={p} label={p.split("/")[0]} active={pair === p} onClick={() => setPair(p)} />
-              ))}
-            </div>
-            <GlowButton onClick={generateIntent} disabled={generating} variant="small">
-              {generating ? "GENERATING..." : "▶ GENERATE INTENT"}
-            </GlowButton>
-
-            {intent && (
-              <div className="border-l-[3px] border-cyan bg-card-elevated rounded-r-lg p-4 space-y-2 panel-scan relative overflow-hidden"
-                style={{ animation: "slideUp 0.4s ease-out" }}>
-                <span className={`inline-block px-3 py-1 rounded font-orbitron font-black text-sm ${
-                  intent.signal === "BUY" ? "bg-neon-green/10 text-neon-green border border-neon-green/30" : "bg-red-alert/10 text-red-alert border border-red-alert/30"
-                }`}>{intent.signal}</span>
-                <div className="grid grid-cols-2 gap-2 mt-2">
-                  {[["ENTRY", `$${intent.entry.toLocaleString()}`], ["STOP", `$${intent.stop.toLocaleString()}`], ["TARGET", `$${intent.target.toLocaleString()}`], ["PAIR", pair]].map(([k, v]) => (
-                    <div key={k}>
-                      <span className="font-orbitron text-[9px] text-text-muted tracking-[0.15em]">{k}</span>
-                      <p className="font-mono text-sm text-cyan">{v}</p>
-                    </div>
-                  ))}
-                </div>
-                <p className="font-mono text-xs text-text-secondary mt-2">
-                  {intent.reason}
-                  <span className="inline-block w-1.5 h-3 bg-cyan ml-0.5" style={{ animation: "blinkCursor 1s infinite" }} />
-                </p>
-              </div>
-            )}
-          </div>
-        </Panel>
-
-        <Panel title="APEX EXECUTE v1.0">
-          <div className="p-4 space-y-4">
-            <div>
-              <span className="font-orbitron text-[9px] text-text-muted tracking-[0.15em]">ACTION</span>
-              <div className="flex gap-2 mt-1">
-                {(["BUY", "SELL"] as const).map((a) => (
-                  <button key={a} onClick={() => setAction(a)}
-                    className={`flex-1 py-2 rounded-lg font-orbitron font-bold text-sm tracking-wider transition-all border ${
-                      action === a
-                        ? a === "BUY"
-                          ? "bg-neon-green/[0.12] border-neon-green text-neon-green shadow-[0_0_20px_rgba(0,255,136,0.3)]"
-                          : "bg-red-alert/[0.12] border-red-alert text-red-alert shadow-[0_0_20px_rgba(255,45,85,0.3)]"
-                        : "bg-transparent border-border text-text-muted"
-                    }`}>
-                    {a}
-                  </button>
-                ))}
-              </div>
-            </div>
-
-            {[["PAIR", pair], ["SIZE", size]].map(([label, val]) => (
-              <div key={label}>
-                <span className="font-orbitron text-[9px] text-text-muted tracking-[0.15em]">{label}</span>
-                <input
-                  value={val}
-                  onChange={(e) => label === "SIZE" ? setSize(e.target.value) : undefined}
-                  readOnly={label === "PAIR"}
-                  className="w-full mt-1 px-3 py-2.5 rounded-lg bg-page border border-border text-cyan font-mono text-sm focus:border-cyan focus:outline-none transition-colors"
-                  style={{ caretColor: "hsl(187,100%,50%)" }}
-                />
-              </div>
-            ))}
-
-            <GlowButton onClick={executeTrade} variant="execute" disabled={executing}>
-              {executing ? "EXECUTING..." : executed ? "EXECUTED ✓" : "▶▶ EXECUTE TRADE"}
-            </GlowButton>
-          </div>
-        </Panel>
+    <div className="space-y-6">
+      <div className="flex items-center justify-between">
+        <div>
+          <h1 className="text-2xl font-bold tracking-tight">Trades</h1>
+          <p className="text-sm text-muted-foreground">Full trade history & execution</p>
+        </div>
+        <Button className="glow-primary" disabled>
+          Execute Trade (Backend)
+        </Button>
       </div>
+
+      {/* Filters */}
+      <div className="flex gap-3">
+        <Select value={filterPair} onValueChange={setFilterPair}>
+          <SelectTrigger className="w-[140px] bg-card border-border">
+            <SelectValue placeholder="All Pairs" />
+          </SelectTrigger>
+          <SelectContent>
+            <SelectItem value="all">All Pairs</SelectItem>
+            {pairs.map((p) => (
+              <SelectItem key={p} value={p}>{p}</SelectItem>
+            ))}
+          </SelectContent>
+        </Select>
+        <Select value={filterAction} onValueChange={setFilterAction}>
+          <SelectTrigger className="w-[120px] bg-card border-border">
+            <SelectValue placeholder="All Actions" />
+          </SelectTrigger>
+          <SelectContent>
+            <SelectItem value="all">All</SelectItem>
+            <SelectItem value="BUY">BUY</SelectItem>
+            <SelectItem value="SELL">SELL</SelectItem>
+          </SelectContent>
+        </Select>
+      </div>
+
+      <Card className="glass">
+        <CardContent className="p-0">
+          <Table>
+            <TableHeader>
+              <TableRow>
+                <TableHead className="text-xs">Time</TableHead>
+                <TableHead className="text-xs">Pair</TableHead>
+                <TableHead className="text-xs">Action</TableHead>
+                <TableHead className="text-xs text-right">Size</TableHead>
+                <TableHead className="text-xs text-right">Entry</TableHead>
+                <TableHead className="text-xs text-right">Fees</TableHead>
+                <TableHead className="text-xs">Status</TableHead>
+              </TableRow>
+            </TableHeader>
+            <TableBody>
+              {filtered.map((t) => (
+                <TableRow
+                  key={t.id}
+                  className="cursor-pointer hover:bg-accent/50"
+                  onClick={() => setSelectedTrade(t)}
+                >
+                  <TableCell className="font-mono text-xs text-muted-foreground">
+                    {new Date(t.executed_at).toLocaleString()}
+                  </TableCell>
+                  <TableCell className="font-mono text-xs">{t.pair}</TableCell>
+                  <TableCell>
+                    <Badge variant="outline" className={t.action === "BUY" ? "text-profit border-profit/30" : "text-loss border-loss/30"}>
+                      {t.action}
+                    </Badge>
+                  </TableCell>
+                  <TableCell className="text-right font-mono text-xs">{t.size}</TableCell>
+                  <TableCell className="text-right font-mono text-xs">${Number(t.entry_price ?? 0).toLocaleString()}</TableCell>
+                  <TableCell className="text-right font-mono text-xs">${t.fees}</TableCell>
+                  <TableCell>
+                    <Badge variant="secondary" className="text-xs">{t.status}</Badge>
+                  </TableCell>
+                </TableRow>
+              ))}
+              {filtered.length === 0 && (
+                <TableRow>
+                  <TableCell colSpan={7} className="text-center text-muted-foreground py-8">
+                    {isLoading ? "Loading..." : "No trades found"}
+                  </TableCell>
+                </TableRow>
+              )}
+            </TableBody>
+          </Table>
+        </CardContent>
+      </Card>
+
+      {/* Trade Detail Dialog */}
+      <Dialog open={!!selectedTrade} onOpenChange={() => setSelectedTrade(null)}>
+        <DialogContent className="bg-card border-border">
+          <DialogHeader>
+            <DialogTitle className="font-mono">
+              {selectedTrade?.pair} — {selectedTrade?.action}
+            </DialogTitle>
+          </DialogHeader>
+          {selectedTrade && (
+            <div className="grid grid-cols-2 gap-3 text-sm">
+              <div><span className="text-muted-foreground">Size:</span> <span className="font-mono">{selectedTrade.size}</span></div>
+              <div><span className="text-muted-foreground">Entry:</span> <span className="font-mono">${Number(selectedTrade.entry_price ?? 0).toLocaleString()}</span></div>
+              <div><span className="text-muted-foreground">Stop Loss:</span> <span className="font-mono">${Number(selectedTrade.stop_loss ?? 0).toLocaleString()}</span></div>
+              <div><span className="text-muted-foreground">Take Profit:</span> <span className="font-mono">${Number(selectedTrade.take_profit ?? 0).toLocaleString()}</span></div>
+              <div><span className="text-muted-foreground">Slippage:</span> <span className="font-mono">{selectedTrade.slippage}</span></div>
+              <div><span className="text-muted-foreground">Exec Time:</span> <span className="font-mono">{selectedTrade.execution_time}</span></div>
+              <div><span className="text-muted-foreground">Fees:</span> <span className="font-mono">${selectedTrade.fees}</span></div>
+              <div><span className="text-muted-foreground">Status:</span> <Badge variant="secondary">{selectedTrade.status}</Badge></div>
+              <div className="col-span-2"><span className="text-muted-foreground">Reason:</span> {selectedTrade.reason}</div>
+            </div>
+          )}
+        </DialogContent>
+      </Dialog>
     </div>
   );
 }

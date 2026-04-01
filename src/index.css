@@ -1,4 +1,4 @@
-@import url('https://fonts.googleapis.com/css2?family=Orbitron:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;600;700&family=Exo+2:wght@300;400;500;600;700&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&family=Inter:wght@300;400;500;600;700&display=swap');
 
 @tailwind base;
 @tailwind components;
@@ -6,63 +6,50 @@
 
 @layer base {
   :root {
-    --background: 220 50% 5%;
-    --foreground: 207 100% 95%;
+    --background: 220 20% 7%;
+    --foreground: 210 20% 90%;
 
-    --card: 214 50% 8%;
-    --card-foreground: 207 100% 95%;
-    --card-elevated: 216 50% 10%;
+    --card: 220 18% 10%;
+    --card-foreground: 210 20% 90%;
 
-    --popover: 214 50% 8%;
-    --popover-foreground: 207 100% 95%;
+    --popover: 220 18% 10%;
+    --popover-foreground: 210 20% 90%;
 
-    --primary: 187 100% 50%;
-    --primary-foreground: 220 50% 5%;
+    --primary: 217 91% 60%;
+    --primary-foreground: 220 20% 7%;
 
-    --secondary: 216 50% 7%;
-    --secondary-foreground: 207 40% 64%;
+    --secondary: 220 16% 16%;
+    --secondary-foreground: 210 20% 80%;
 
-    --muted: 214 63% 15%;
-    --muted-foreground: 207 35% 35%;
+    --muted: 220 14% 14%;
+    --muted-foreground: 215 15% 50%;
 
-    --accent: 219 100% 58%;
-    --accent-foreground: 207 100% 95%;
+    --accent: 220 16% 16%;
+    --accent-foreground: 210 20% 90%;
 
-    --destructive: 349 100% 59%;
+    --destructive: 0 72% 51%;
     --destructive-foreground: 0 0% 100%;
 
-    --border: 214 63% 15%;
-    --border-glow: 216 62% 27%;
-    --input: 214 63% 15%;
-    --ring: 187 100% 50%;
+    --border: 220 16% 18%;
+    --input: 220 16% 18%;
+    --ring: 217 91% 60%;
 
     --radius: 0.5rem;
 
-    /* Apex custom colors */
-    --cyan: 187 100% 50%;
-    --cyan-dim: 190 100% 40%;
-    --neon-green: 152 100% 50%;
-    --electric-blue: 219 100% 58%;
-    --purple: 262 100% 59%;
-    --red-alert: 349 100% 59%;
-    --gold: 50 100% 50%;
-
-    --text-primary: 207 100% 95%;
-    --text-secondary: 207 40% 64%;
-    --text-muted: 207 35% 35%;
-    --text-dim: 207 50% 24%;
-
-    --panel: 214 50% 8%;
-    --page: 220 50% 5%;
-
-    --sidebar-background: 216 50% 7%;
-    --sidebar-foreground: 207 40% 64%;
-    --sidebar-primary: 187 100% 50%;
+    --sidebar-background: 220 20% 5%;
+    --sidebar-foreground: 210 15% 65%;
+    --sidebar-primary: 217 91% 60%;
     --sidebar-primary-foreground: 0 0% 100%;
-    --sidebar-accent: 214 50% 8%;
-    --sidebar-accent-foreground: 207 100% 95%;
-    --sidebar-border: 214 63% 15%;
-    --sidebar-ring: 187 100% 50%;
+    --sidebar-accent: 220 16% 12%;
+    --sidebar-accent-foreground: 210 20% 90%;
+    --sidebar-border: 220 16% 14%;
+    --sidebar-ring: 217 91% 60%;
+
+    /* Custom trading colors */
+    --profit: 142 71% 45%;
+    --loss: 0 72% 51%;
+    --warning: 38 92% 50%;
+    --info: 217 91% 60%;
   }
 }
 
@@ -72,198 +59,31 @@
   }
 
   body {
-    @apply bg-background text-foreground;
-    font-family: 'Exo 2', system-ui, sans-serif;
+    @apply bg-background text-foreground font-sans;
   }
 }
 
-/* Animated grid background */
-.apex-grid-bg {
-  background-image:
-    linear-gradient(rgba(0,229,255,0.03) 1px, transparent 1px),
-    linear-gradient(90deg, rgba(0,229,255,0.03) 1px, transparent 1px);
-  background-size: 40px 40px;
-  animation: gridScroll 20s linear infinite;
+/* Glass morphism utility */
+.glass {
+  background: hsl(var(--card) / 0.6);
+  backdrop-filter: blur(12px);
+  border: 1px solid hsl(var(--border) / 0.5);
 }
 
-/* Glow orbs */
-.apex-orb-tl {
-  position: fixed;
-  top: -200px;
-  left: -200px;
-  width: 800px;
-  height: 800px;
-  border-radius: 50%;
-  background: radial-gradient(circle, rgba(0,229,255,0.04), transparent 70%);
-  filter: blur(120px);
-  pointer-events: none;
-  z-index: 0;
-}
-.apex-orb-br {
-  position: fixed;
-  bottom: -150px;
-  right: -150px;
-  width: 600px;
-  height: 600px;
-  border-radius: 50%;
-  background: radial-gradient(circle, rgba(0,255,136,0.03), transparent 70%);
-  filter: blur(100px);
-  pointer-events: none;
-  z-index: 0;
-}
-.apex-orb-center {
-  position: fixed;
-  top: 50%;
-  left: 50%;
-  transform: translate(-50%, -50%);
-  width: 400px;
-  height: 400px;
-  border-radius: 50%;
-  background: radial-gradient(circle, rgba(41,121,255,0.03), transparent 70%);
-  filter: blur(80px);
-  pointer-events: none;
-  z-index: 0;
+/* Monospace numbers */
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
 }
 
-/* Keyframes */
-@keyframes gridScroll {
-  from { background-position: 0 0; }
-  to { background-position: 40px 40px; }
+/* Glow effects */
+.glow-profit {
+  box-shadow: 0 0 20px hsl(var(--profit) / 0.15);
 }
 
-@keyframes scanLine {
-  0% { top: 0; opacity: 0.4; }
-  100% { top: 100%; opacity: 0; }
+.glow-loss {
+  box-shadow: 0 0 20px hsl(var(--loss) / 0.15);
 }
 
-@keyframes pulseCyan {
-  0%, 100% {
-    box-shadow: 0 0 8px rgba(0,229,255,0.3), inset 0 0 8px rgba(0,229,255,0.1);
-  }
-  50% {
-    box-shadow: 0 0 24px rgba(0,229,255,0.6), inset 0 0 16px rgba(0,229,255,0.2);
-  }
+.glow-primary {
+  box-shadow: 0 0 20px hsl(var(--primary) / 0.15);
 }
-
-@keyframes pulseDot {
-  0%, 100% { opacity: 1; transform: scale(1); }
-  50% { opacity: 0.3; transform: scale(0.5); }
-}
-
-@keyframes glowPulse {
-  0%, 100% { opacity: 0.6; }
-  50% { opacity: 1; }
-}
-
-@keyframes tickerScroll {
-  from { transform: translateX(0); }
-  to { transform: translateX(-50%); }
-}
-
-@keyframes slideIn {
-  from { opacity: 0; transform: translateX(20px); }
-  to { opacity: 1; transform: translateX(0); }
-}
-
-@keyframes slideUp {
-  from { opacity: 0; transform: translateY(16px); }
-  to { opacity: 1; transform: translateY(0); }
-}
-
-@keyframes fadeIn {
-  from { opacity: 0; }
-  to { opacity: 1; }
-}
-
-@keyframes countUp {
-  from { opacity: 0; transform: translateY(6px); }
-  to { opacity: 1; transform: translateY(0); }
-}
-
-@keyframes barGrow {
-  from { width: 0; }
-  to { width: var(--target-width); }
-}
-
-@keyframes ringDraw {
-  from { stroke-dashoffset: var(--circumference); }
-  to { stroke-dashoffset: var(--offset); }
-}
-
-@keyframes hologram {
-  0%, 100% { opacity: 1; }
-  92% { opacity: 1; }
-  95% { opacity: 0.4; }
-  97% { opacity: 1; }
-  99% { opacity: 0.6; }
-}
-
-@keyframes typewriter {
-  from { width: 0; }
-  to { width: 100%; }
-}
-
-@keyframes blinkCursor {
-  0%, 100% { border-color: hsl(187 100% 50%); }
-  50% { border-color: transparent; }
-}
-
-@keyframes gradientShift {
-  0% { background-position: 0% 50%; }
-  50% { background-position: 100% 50%; }
-  100% { background-position: 0% 50%; }
-}
-
-@keyframes pulseRing {
-  0% { transform: scale(1); opacity: 0.6; }
-  100% { transform: scale(2.5); opacity: 0; }
-}
-
-@keyframes spin {
-  from { transform: rotate(0deg); }
-  to { transform: rotate(360deg); }
-}
-
-/* Panel scan line */
-.panel-scan::after {
-  content: '';
-  position: absolute;
-  left: 0;
-  right: 0;
-  height: 2px;
-  background: linear-gradient(90deg, transparent, rgba(0,229,255,0.15), transparent);
-  animation: scanLine 8s linear infinite;
-  pointer-events: none;
-}
-
-/* Panel top glow */
-.panel-glow::before {
-  content: '';
-  position: absolute;
-  top: 0;
-  left: 0;
-  right: 0;
-  height: 1px;
-  background: linear-gradient(90deg, transparent 0%, rgba(0,229,255,0.6) 50%, transparent 100%);
-}
-
-/* Scrollbar */
-::-webkit-scrollbar {
-  width: 6px;
-  height: 6px;
-}
-::-webkit-scrollbar-track {
-  background: hsl(220 50% 5%);
-}
-::-webkit-scrollbar-thumb {
-  background: hsl(214 63% 15%);
-  border-radius: 3px;
-}
-::-webkit-scrollbar-thumb:hover {
-  background: hsl(216 62% 27%);
-}
-
-/* Utility */
-.font-orbitron { font-family: 'Orbitron', sans-serif; }
-.font-mono { font-family: 'JetBrains Mono', monospace; }
-.font-exo { font-family: 'Exo 2', sans-serif; }

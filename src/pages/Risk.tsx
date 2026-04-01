@@ -1,87 +1,124 @@
-import { Panel } from "@/components/apex/Panel";
-import { StatusBadge } from "@/components/apex/StatusBadge";
-import { ProgressBar } from "@/components/apex/ProgressBar";
-import { useCountUp } from "@/hooks/useCountUp";
-import { Shield } from "lucide-react";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Badge } from "@/components/ui/badge";
+import { Progress } from "@/components/ui/progress";
+import { useTrades } from "@/hooks/use-trades";
+import { ShieldAlert, AlertTriangle, CheckCircle } from "lucide-react";
 
-const RISK_METRICS = [
-  { label: "EXPOSURE", value: 18.4, limit: 50, unit: "" },
-  { label: "POSITIONS", value: 3, limit: 8, unit: "" },
-  { label: "MAX SIZE", value: 10.0, limit: 15, unit: " units" },
-  { label: "DRAWDOWN", value: 3.2, limit: 15, unit: "%" },
-];
+const MAX_EXPOSURE = 50;
+const MAX_TRADES = 8;
+const MAX_POSITION = 10;
 
-const PRISM_METRICS = [
-  { label: "Volatility 24h", value: 24.3, color: "hsl(50,100%,50%)" },
-  { label: "Risk Score", value: 31.2, color: "hsl(152,100%,50%)" },
-  { label: "Liquidity", value: 78.4, color: "hsl(187,100%,50%)" },
-  { label: "Sharpe Ratio", value: 1.84, color: "hsl(262,100%,59%)" },
-];
+export default function Risk() {
+  const { data: trades = [] } = useTrades(100);
 
-function RiskMetricPanel({ label, value, limit, unit }: { label: string; value: number; limit: number; unit: string }) {
-  const display = useCountUp(value, 1500, value % 1 ? 1 : 0);
+  const executedTrades = trades.filter((t) => t.status === "EXECUTED");
+  const exposure = executedTrades.reduce((sum, t) => sum + Number(t.size ?? 0), 0);
+  const recentCount = executedTrades.slice(0, 10).length;
+
+  const overtrading = recentCount >= MAX_TRADES;
+  const highExposure = exposure > MAX_EXPOSURE;
+  const riskLevel = exposure > 50 ? "HIGH" : exposure > 25 ? "MEDIUM" : "LOW";
+  const blocked = overtrading || highExposure;
+  const maxPosition = Math.max(0, MAX_POSITION - exposure / 10).toFixed(1);
+
   return (
-    <Panel title={label}>
-      <div className="p-4 space-y-2">
-        <div className="flex items-end justify-between">
-          <span className="font-orbitron font-black text-3xl text-cyan">{display}{unit}</span>
-          <span className="font-exo text-xs text-text-muted">/ {limit}</span>
-        </div>
-        <ProgressBar value={value} max={limit} />
-      </div>
-    </Panel>
-  );
-}
-
-export default function RiskMonitor() {
-  return (
-    <div className="space-y-4" style={{ animation: "fadeIn 0.4s ease-out" }}>
-      <div className="flex gap-3 flex-wrap">
-        <StatusBadge label="Cloud CONNECTED" variant="active" />
-        <StatusBadge label="PRISM CONNECTED" variant="active" />
-        <StatusBadge label="Kraken SANDBOX" variant="warning" />
+    <div className="space-y-6">
+      <div>
+        <h1 className="text-2xl font-bold tracking-tight">Risk Monitor</h1>
+        <p className="text-sm text-muted-foreground">Real-time risk assessment</p>
       </div>
 
-      <div className="relative overflow-hidden rounded-lg border border-border bg-panel p-6 border-l-4 border-l-neon-green panel-glow">
-        <div className="flex items-center justify-between flex-wrap gap-4">
+      {/* Risk Status Banner */}
+      <Card className={`glass ${blocked ? "glow-loss border-loss/30" : "glow-profit border-profit/30"}`}>
+        <CardContent className="p-6 flex items-center gap-4">
+          {blocked ? (
+            <AlertTriangle className="h-8 w-8 text-loss" />
+          ) : (
+            <CheckCircle className="h-8 w-8 text-profit" />
+          )}
           <div>
-            <h2 className="font-orbitron font-extrabold text-3xl md:text-4xl text-neon-green"
-              style={{ filter: "drop-shadow(0 0 20px hsl(152,100%,50%))", animation: "hologram 4s infinite" }}>
-              TRADING ACTIVE
-            </h2>
-            <p className="font-orbitron text-xs text-text-secondary tracking-[0.2em] mt-2">
-              ALL RISK PARAMETERS NOMINAL
+            <p className="text-lg font-bold">{blocked ? "TRADING BLOCKED" : "TRADING ACTIVE"}</p>
+            <p className="text-sm text-muted-foreground">
+              {blocked
+                ? overtrading
+                  ? "Overtrading limit reached"
+                  : "Maximum exposure exceeded"
+                : "Risk parameters within safe limits"}
             </p>
           </div>
-          <div className="relative w-16 h-16">
-            <Shield size={48} className="text-neon-green/60 absolute inset-0 m-auto" />
-            {[0, 0.7, 1.4].map((d) => (
-              <span key={d} className="absolute inset-0 rounded-full border border-neon-green/20"
-                style={{ animation: `pulseRing 2.1s ease-out ${d}s infinite` }} />
-            ))}
-          </div>
-        </div>
-      </div>
+          <Badge
+            className={`ml-auto text-sm px-3 py-1 ${
+              riskLevel === "HIGH"
+                ? "bg-loss/20 text-loss"
+                : riskLevel === "MEDIUM"
+                ? "bg-warning/20 text-warning"
+                : "bg-profit/20 text-profit"
+            }`}
+            variant="outline"
+          >
+            {riskLevel}
+          </Badge>
+        </CardContent>
+      </Card>
 
-      <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-3">
-        {RISK_METRICS.map((m) => (
-          <RiskMetricPanel key={m.label} {...m} />
-        ))}
-      </div>
-
-      <Panel title="PRISM INTELLIGENCE">
-        <div className="p-4 space-y-4">
-          {PRISM_METRICS.map((m) => (
-            <div key={m.label} className="flex items-center gap-4">
-              <span className="font-mono text-[11px] text-text-secondary w-28 shrink-0">{m.label}</span>
-              <div className="flex-1">
-                <ProgressBar value={m.value} max={100} color={m.color} height={8} />
-              </div>
-              <span className="font-mono text-sm text-cyan w-14 text-right">{m.value}</span>
+      {/* Risk Metrics */}
+      <div className="grid md:grid-cols-2 gap-4">
+        <Card className="glass">
+          <CardHeader className="pb-2">
+            <CardTitle className="text-sm text-muted-foreground">Exposure</CardTitle>
+          </CardHeader>
+          <CardContent className="space-y-3">
+            <div className="flex justify-between">
+              <span className="text-2xl font-bold font-mono">{exposure.toFixed(1)}</span>
+              <span className="text-muted-foreground text-sm">/ {MAX_EXPOSURE}</span>
             </div>
-          ))}
-        </div>
-      </Panel>
+            <Progress value={Math.min((exposure / MAX_EXPOSURE) * 100, 100)} className="h-3" />
+          </CardContent>
+        </Card>
+
+        <Card className="glass">
+          <CardHeader className="pb-2">
+            <CardTitle className="text-sm text-muted-foreground">Active Positions</CardTitle>
+          </CardHeader>
+          <CardContent className="space-y-3">
+            <div className="flex justify-between">
+              <span className="text-2xl font-bold font-mono">{recentCount}</span>
+              <span className="text-muted-foreground text-sm">/ {MAX_TRADES}</span>
+            </div>
+            <Progress value={Math.min((recentCount / MAX_TRADES) * 100, 100)} className="h-3" />
+          </CardContent>
+        </Card>
+
+        <Card className="glass">
+          <CardHeader className="pb-2">
+            <CardTitle className="text-sm text-muted-foreground">Max Position Size</CardTitle>
+          </CardHeader>
+          <CardContent>
+            <span className="text-2xl font-bold font-mono">{maxPosition}</span>
+            <span className="text-muted-foreground text-sm ml-1">units</span>
+          </CardContent>
+        </Card>
+
+        <Card className="glass">
+          <CardHeader className="pb-2">
+            <CardTitle className="text-sm text-muted-foreground">Risk Limits</CardTitle>
+          </CardHeader>
+          <CardContent className="space-y-2 text-sm">
+            <div className="flex justify-between">
+              <span className="text-muted-foreground">Max Exposure</span>
+              <span className="font-mono">{MAX_EXPOSURE}</span>
+            </div>
+            <div className="flex justify-between">
+              <span className="text-muted-foreground">Max Trades/Minute</span>
+              <span className="font-mono">{MAX_TRADES}</span>
+            </div>
+            <div className="flex justify-between">
+              <span className="text-muted-foreground">Max Position</span>
+              <span className="font-mono">{MAX_POSITION}</span>
+            </div>
+          </CardContent>
+        </Card>
+      </div>
     </div>
   );
 }

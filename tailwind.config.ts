@@ -8,18 +8,17 @@ export default {
     container: {
       center: true,
       padding: "2rem",
-      screens: { "2xl": "1400px" },
+      screens: {
+        "2xl": "1400px",
+      },
     },
     extend: {
       fontFamily: {
-        orbitron: ["Orbitron", "sans-serif"],
+        sans: ["Inter", "system-ui", "sans-serif"],
         mono: ["JetBrains Mono", "monospace"],
-        exo: ["Exo 2", "system-ui", "sans-serif"],
-        sans: ["Exo 2", "system-ui", "sans-serif"],
       },
       colors: {
         border: "hsl(var(--border))",
-        "border-glow": "hsl(var(--border-glow))",
         input: "hsl(var(--input))",
         ring: "hsl(var(--ring))",
         background: "hsl(var(--background))",
@@ -51,23 +50,11 @@ export default {
         card: {
           DEFAULT: "hsl(var(--card))",
           foreground: "hsl(var(--card-foreground))",
-          elevated: "hsl(var(--card-elevated))",
         },
-        cyan: {
-          DEFAULT: "hsl(var(--cyan))",
-          dim: "hsl(var(--cyan-dim))",
-        },
-        "neon-green": "hsl(var(--neon-green))",
-        "electric-blue": "hsl(var(--electric-blue))",
-        purple: "hsl(var(--purple))",
-        "red-alert": "hsl(var(--red-alert))",
-        gold: "hsl(var(--gold))",
-        "text-primary": "hsl(var(--text-primary))",
-        "text-secondary": "hsl(var(--text-secondary))",
-        "text-muted": "hsl(var(--text-muted))",
-        "text-dim": "hsl(var(--text-dim))",
-        panel: "hsl(var(--panel))",
-        page: "hsl(var(--page))",
+        profit: "hsl(var(--profit))",
+        loss: "hsl(var(--loss))",
+        warning: "hsl(var(--warning))",
+        info: "hsl(var(--info))",
         sidebar: {
           DEFAULT: "hsl(var(--sidebar-background))",
           foreground: "hsl(var(--sidebar-foreground))",
@@ -93,10 +80,15 @@ export default {
           from: { height: "var(--radix-accordion-content-height)" },
           to: { height: "0" },
         },
+        "pulse-glow": {
+          "0%, 100%": { opacity: "0.4" },
+          "50%": { opacity: "1" },
+        },
       },
       animation: {
         "accordion-down": "accordion-down 0.2s ease-out",
         "accordion-up": "accordion-up 0.2s ease-out",
+        "pulse-glow": "pulse-glow 2s ease-in-out infinite",
       },
     },
   },
