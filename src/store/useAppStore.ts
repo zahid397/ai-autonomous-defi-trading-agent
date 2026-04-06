@@ -38,6 +38,11 @@ interface SystemStatus {
   total_trades: number;
   uptime: string;
   pnl_history: { time: string; pnl: number }[];
+  agent_address?: string;
+  dry_run?: boolean;
+  rpc_status?: string;
+  version?: string;
+  [key: string]: any;
 }
 
 interface AppState {
