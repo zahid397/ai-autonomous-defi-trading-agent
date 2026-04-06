@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { useAppStore } from "@/store/useAppStore";
 import { fetchStatus } from "@/lib/api";
-import { Activity, TrendingUp, Trophy, Power, PowerOff, Terminal, RefreshCw, Download } from "lucide-react";
+import { Activity, TrendingUp, Trophy, Power, PowerOff, Terminal, RefreshCw, Download, Zap } from "lucide-react";
 import { AreaChart, Area, XAxis, YAxis, ResponsiveContainer, Tooltip, CartesianGrid } from "recharts";
 import { HeroBanner } from "@/components/vf/HeroBanner";
 import { AlertBanner } from "@/components/vf/AlertBanner";
@@ -65,7 +65,7 @@ export default function VFDashboard() {
       )}
 
       {/* Master Switch */}
-      <div className="flex items-center justify-between rounded-xl px-5 py-3 transition-all fade-up-2" style={{
+      <div className="flex items-center justify-between rounded-xl px-5 py-3 transition-all fade-up-2 hover-lift" style={{
         background: agentActive ? "rgba(16,185,129,0.06)" : "rgba(239,68,68,0.06)",
         border: `1px solid ${agentActive ? "rgba(16,185,129,0.2)" : "rgba(239,68,68,0.2)"}`,
       }}>
@@ -89,10 +89,10 @@ export default function VFDashboard() {
 
       {/* Quick Actions */}
       <div className="grid grid-cols-2 gap-3 fade-up-3">
-        <button onClick={() => { addLog("🔄 Syncing PRISM data...", "info"); setTimeout(() => addLog("✅ PRISM sync complete — 4 nodes active", "success"), 1200); }} className="btn-ghost flex items-center justify-center gap-2 py-3" style={{ color: "var(--vf-purple)", borderColor: "rgba(139,92,246,0.25)" }}>
+        <button onClick={() => { addLog("🔄 Syncing PRISM data...", "info"); setTimeout(() => addLog("✅ PRISM sync complete — 4 nodes active", "success"), 1200); }} className="btn-ghost flex items-center justify-center gap-2 py-3 hover-glow" style={{ color: "var(--vf-purple)", borderColor: "rgba(139,92,246,0.25)" }}>
           <RefreshCw size={14} /> Sync PRISM
         </button>
-        <button onClick={() => { addLog("📊 Running backtest...", "info"); setTimeout(() => addLog("✅ Backtest complete — Win rate: 74.2%", "success"), 2000); }} className="btn-ghost flex items-center justify-center gap-2 py-3" style={{ color: "var(--vf-amber)", borderColor: "rgba(245,158,11,0.25)" }}>
+        <button onClick={() => { addLog("📊 Running backtest...", "info"); setTimeout(() => addLog("✅ Backtest complete — Win rate: 74.2%", "success"), 2000); }} className="btn-ghost flex items-center justify-center gap-2 py-3 hover-glow" style={{ color: "var(--vf-amber)", borderColor: "rgba(245,158,11,0.25)" }}>
           <Activity size={14} /> Run Backtest
         </button>
       </div>
@@ -107,7 +107,10 @@ export default function VFDashboard() {
       {/* PnL Chart */}
       <div className="vf-card p-4 fade-up-3">
         <div className="flex items-center justify-between mb-3">
-          <span className="text-[10px] font-semibold uppercase tracking-widest" style={{ color: "var(--vf-text-muted)" }}>PnL Performance</span>
+          <div className="flex items-center gap-2">
+            <TrendingUp size={14} style={{ color: "var(--vf-cyan)" }} />
+            <span className="text-[10px] font-semibold uppercase tracking-widest" style={{ color: "var(--vf-text-muted)" }}>PnL Performance</span>
+          </div>
           <span className="font-mono text-xs" style={{ color: "var(--vf-green)" }}>+{pnl > 0 ? pnl.toFixed(2) : "0.00"}</span>
         </div>
         <ResponsiveContainer width="100%" height={220}>
@@ -135,10 +138,10 @@ export default function VFDashboard() {
           <span className="w-3 h-3 rounded-full" style={{ background: "var(--vf-green)" }} />
           <span className="text-xs font-mono ml-2" style={{ color: "var(--vf-text-muted)" }}>execution_logs.sh</span>
           <div className="ml-auto flex items-center gap-2">
-            <button onClick={() => setAutoScroll(!autoScroll)} className="text-[9px] px-2 py-0.5 rounded" style={{ background: autoScroll ? "rgba(6,182,212,0.12)" : "transparent", color: autoScroll ? "var(--vf-cyan)" : "var(--vf-text-muted)", border: "1px solid var(--vf-border)" }}>
+            <button onClick={() => setAutoScroll(!autoScroll)} className="text-[9px] px-2 py-0.5 rounded transition-all" style={{ background: autoScroll ? "rgba(6,182,212,0.12)" : "transparent", color: autoScroll ? "var(--vf-cyan)" : "var(--vf-text-muted)", border: "1px solid var(--vf-border)" }}>
               {autoScroll ? "Auto-scroll ON" : "Auto-scroll OFF"}
             </button>
-            <button onClick={() => { const csv = logs.map(l => `${l.timestamp},${l.level},${l.message}`).join("\n"); navigator.clipboard.writeText(csv); addLog("📋 Logs exported to clipboard", "info"); }} className="p-1 rounded" style={{ color: "var(--vf-text-muted)" }}>
+            <button onClick={() => { const csv = logs.map(l => `${l.timestamp},${l.level},${l.message}`).join("\n"); navigator.clipboard.writeText(csv); addLog("📋 Logs exported to clipboard", "info"); }} className="p-1 rounded hover:bg-white/5 transition-colors" style={{ color: "var(--vf-text-muted)" }}>
               <Download size={12} />
             </button>
             <Terminal size={12} style={{ color: "var(--vf-text-muted)" }} />
