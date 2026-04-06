@@ -27,7 +27,13 @@ const PAGES: Record<Tab, React.FC> = {
 
 export default function App() {
   const [tab, setTab] = useState<Tab>("dashboard");
+  const [clock, setClock] = useState(new Date().toLocaleTimeString());
   const Page = PAGES[tab];
+
+  useState(() => {
+    const iv = setInterval(() => setClock(new Date().toLocaleTimeString()), 1000);
+    return () => clearInterval(iv);
+  });
 
   return (
     <QueryClientProvider client={queryClient}>
