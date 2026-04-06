@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { useAppStore } from "@/store/useAppStore";
-import { fetchDecisions, fetchArtifacts } from "@/lib/api";
-import { Copy, Check, ArrowUpRight, ArrowDownRight, FileCode, Shield } from "lucide-react";
+import { fetchDecisions, fetchArtifacts, triggerTrade } from "@/lib/api";
+import { Copy, Check, ArrowUpRight, ArrowDownRight, FileCode, Shield, Zap, Loader2 } from "lucide-react";
 
 function CopyButton({ text }: { text: string }) {
   const [copied, setCopied] = useState(false);
@@ -17,9 +17,18 @@ function CopyButton({ text }: { text: string }) {
   );
 }
 
+const SYMBOLS = ["ETH/USD", "BTC/USD", "SOL/USD", "AVAX/USD", "MATIC/USD"];
+
 export default function VFDecisions() {
   const { decisions, setDecisions, artifacts, setArtifacts, addLog } = useAppStore();
   const [tab, setTab] = useState<"decisions" | "artifacts">("decisions");
+
+  // Trigger trade state
+  const [tradeSymbol, setTradeSymbol] = useState("ETH/USD");
+  const [tradeAction, setTradeAction] = useState<"BUY" | "SELL">("BUY");
+  const [tradeAmount, setTradeAmount] = useState("100");
+  const [executing, setExecuting] = useState(false);
+  const [tradeResult, setTradeResult] = useState<any>(null);
 
   useEffect(() => {
     load();
@@ -35,6 +44,23 @@ export default function VFDecisions() {
     }
   }
 
+  async function handleTriggerTrade() {
+    const amt = parseFloat(tradeAmount);
+    if (!amt || amt <= 0) return;
+    setExecuting(true);
+    setTradeResult(null);
+    try {
+      const data = await triggerTrade(tradeSymbol, tradeAction, amt);
+      setTradeResult(data);
+      addLog(`✅ Trade executed: ${tradeAction} ${tradeSymbol} $${amt}`, "success");
+      load(); // refresh decisions
+    } catch (e: any) {
+      setTradeResult({ error: e?.response?.data?.detail || "Trade failed" });
+      addLog(`❌ Trade failed: ${tradeAction} ${tradeSymbol}`, "error");
+    }
+    setExecuting(false);
+  }
+
   const mockDecisions = decisions.length ? decisions : [
     { id: "d-001", symbol: "ETH/USD", action: "BUY", price: 3248.50, amount_usd: 500, risk: "LOW", timestamp: new Date().toISOString(), tx_hash: "0x2e009245...a8f3" },
     { id: "d-002", symbol: "BTC/USD", action: "SELL", price: 67420.00, amount_usd: 1000, risk: "MEDIUM", timestamp: new Date(Date.now() - 3600000).toISOString(), tx_hash: "0x8b3f4c21...d7e1" },
@@ -48,6 +74,83 @@ export default function VFDecisions() {
 
   return (
     <div className="space-y-5">
+      {/* Trigger Trade Panel */}
+      <div className="rounded-xl p-5" style={{ background: "#0D1117", border: "1px solid #1C2333" }}>
+        <div className="flex items-center gap-2 mb-4">
+          <Zap size={16} style={{ color: "#F59E0B" }} />
+          <span className="text-xs font-semibold uppercase tracking-wider" style={{ color: "#6B7B8D" }}>Trigger Trade</span>
+        </div>
+        <div className="flex flex-wrap gap-3 items-end">
+          {/* Symbol */}
+          <div className="flex-1 min-w-[120px]">
+            <label className="block text-[10px] uppercase tracking-wider mb-1.5" style={{ color: "#6B7B8D" }}>Symbol</label>
+            <select
+              value={tradeSymbol}
+              onChange={(e) => setTradeSymbol(e.target.value)}
+              className="w-full px-3 py-2.5 rounded-lg text-sm font-mono outline-none appearance-none"
+              style={{ background: "#080B14", border: "1px solid #1C2333", color: "#E5E7EB" }}
+            >
+              {SYMBOLS.map((s) => <option key={s} value={s}>{s}</option>)}
+            </select>
+          </div>
+          {/* Action Toggle */}
+          <div>
+            <label className="block text-[10px] uppercase tracking-wider mb-1.5" style={{ color: "#6B7B8D" }}>Action</label>
+            <div className="flex rounded-lg overflow-hidden" style={{ border: "1px solid #1C2333" }}>
+              {(["BUY", "SELL"] as const).map((a) => (
+                <button key={a} onClick={() => setTradeAction(a)} className="px-4 py-2.5 text-xs font-bold transition-all" style={{
+                  background: tradeAction === a
+                    ? (a === "BUY" ? "rgba(16,185,129,0.15)" : "rgba(239,68,68,0.15)")
+                    : "#080B14",
+                  color: tradeAction === a
+                    ? (a === "BUY" ? "#10B981" : "#EF4444")
+                    : "#6B7B8D",
+                }}>
+                  {a}
+                </button>
+              ))}
+            </div>
+          </div>
+          {/* Amount */}
+          <div className="flex-1 min-w-[100px]">
+            <label className="block text-[10px] uppercase tracking-wider mb-1.5" style={{ color: "#6B7B8D" }}>Amount (USD)</label>
+            <input
+              type="number"
+              value={tradeAmount}
+              onChange={(e) => setTradeAmount(e.target.value)}
+              placeholder="100"
+              className="w-full px-3 py-2.5 rounded-lg text-sm font-mono outline-none"
+              style={{ background: "#080B14", border: "1px solid #1C2333", color: "#E5E7EB" }}
+            />
+          </div>
+          {/* Execute */}
+          <button
+            onClick={handleTriggerTrade}
+            disabled={executing}
+            className="px-5 py-2.5 rounded-lg text-xs font-bold flex items-center gap-2 transition-all hover:scale-[1.02] active:scale-[0.98]"
+            style={{
+              background: executing ? "rgba(6,182,212,0.08)" : "rgba(6,182,212,0.15)",
+              border: "1px solid #06B6D440",
+              color: "#06B6D4",
+              opacity: executing ? 0.6 : 1,
+            }}
+          >
+            {executing ? <Loader2 size={14} className="animate-spin" /> : <Zap size={14} />}
+            {executing ? "Executing..." : "Execute Trade"}
+          </button>
+        </div>
+        {/* Result */}
+        {tradeResult && (
+          <div className="mt-3 rounded-lg p-3 text-xs font-mono animate-fade-in" style={{
+            background: tradeResult.error ? "rgba(239,68,68,0.08)" : "rgba(16,185,129,0.08)",
+            border: `1px solid ${tradeResult.error ? "#EF444430" : "#10B98130"}`,
+            color: tradeResult.error ? "#EF4444" : "#10B981",
+          }}>
+            {tradeResult.error ? `Error: ${tradeResult.error}` : JSON.stringify(tradeResult, null, 2)}
+          </div>
+        )}
+      </div>
+
       {/* Tab toggle */}
       <div className="flex gap-2">
         {(["decisions", "artifacts"] as const).map((t) => (
