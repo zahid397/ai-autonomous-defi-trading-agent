@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { LayoutDashboard, MessageSquare, FileCode, Settings, Bot } from "lucide-react";
@@ -30,10 +30,10 @@ export default function App() {
   const [clock, setClock] = useState(new Date().toLocaleTimeString());
   const Page = PAGES[tab];
 
-  useState(() => {
+  useEffect(() => {
     const iv = setInterval(() => setClock(new Date().toLocaleTimeString()), 1000);
     return () => clearInterval(iv);
-  });
+  }, []);
 
   return (
     <QueryClientProvider client={queryClient}>
@@ -101,7 +101,7 @@ export default function App() {
                 <span className="w-1.5 h-1.5 rounded-full" style={{ background: "#10B981" }} />
                 <span className="text-[10px] font-semibold tracking-wider" style={{ color: "#10B981" }}>OPERATIONAL</span>
               </div>
-              <span className="font-mono text-xs" style={{ color: "#6B7B8D" }}>{new Date().toLocaleTimeString()}</span>
+              <span className="font-mono text-xs" style={{ color: "#6B7B8D" }}>{clock}</span>
             </header>
 
             <main className="flex-1 overflow-auto p-4 md:p-6 pb-20 md:pb-6">
