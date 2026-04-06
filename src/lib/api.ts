@@ -10,7 +10,6 @@ api.interceptors.request.use((config) => {
   return config;
 });
 
-// --- Mock data for when backend is sleeping ---
 const MOCK_STATUS = {
   agent_active: true,
   reputation: 87,
@@ -36,11 +35,16 @@ const MOCK_ARTIFACTS = [
 ];
 
 const MOCK_CHAT_RESPONSES: Record<string, string> = {
-  "default": "Based on current market analysis, I'm tracking 5 active pairs. ETH/USD shows bullish momentum with RSI at 62. BTC/USD consolidating near resistance. Recommend monitoring SOL/USD for breakout opportunity.",
-  "sentiment": "📊 **Market Sentiment Analysis**\n\n- **BTC/USD**: Neutral-Bullish (Fear & Greed: 58)\n- **ETH/USD**: Bullish (Strong buy signals from MACD crossover)\n- **SOL/USD**: Bullish (Volume surge +34%)\n- **Overall**: Market leaning bullish with moderate volatility expected.",
-  "trade": "🏆 **Best Trade Today**\n\n- **Pair**: ETH/USD\n- **Action**: BUY @ $3,248.50\n- **PnL**: +$127.40 (+3.9%)\n- **Duration**: 2h 14m\n- **Risk Level**: LOW",
-  "risk": "🛡️ **Risk Exposure Report**\n\n- **Total Exposure**: $2,750 USD\n- **Max Drawdown**: 4.2%\n- **Sharpe Ratio**: 1.84\n- **Portfolio Beta**: 0.92\n- **Risk Level**: MODERATE\n\nRecommendation: Within acceptable parameters. Consider reducing SOL position by 10%.",
-  "signals": "📡 **Active Signals**\n\n1. **ETH/USD** — BUY (Confidence: 87%)\n2. **BTC/USD** — HOLD (Confidence: 62%)\n3. **SOL/USD** — BUY (Confidence: 74%)\n4. **AVAX/USD** — SELL (Confidence: 68%)\n\nAll signals generated via PRISM multi-source analysis.",
+  default:
+    "Based on current market analysis, I’m tracking 5 active pairs. ETH/USD shows bullish momentum with RSI at 62. BTC/USD is consolidating near resistance, while SOL/USD remains the strongest breakout candidate.",
+  sentiment:
+    "📊 **Market Sentiment Analysis**\n\n- **BTC/USD**: Neutral-bullish\n- **ETH/USD**: Bullish momentum building\n- **SOL/USD**: Strongest upside strength\n- **Overall**: Market bias is cautiously bullish with moderate volatility.",
+  trade:
+    "🏆 **Best Trade Today**\n\n- **Pair**: ETH/USD\n- **Action**: BUY @ $3,248.50\n- **PnL**: +$127.40 (+3.9%)\n- **Risk**: LOW\n- **Reason**: Momentum confirmation + favorable volume profile.",
+  risk:
+    "🛡️ **Risk Exposure Report**\n\n- **Total Exposure**: $2,750\n- **Max Drawdown**: 4.2%\n- **Sharpe Ratio**: 1.84\n- **Risk Level**: MODERATE\n\nRecommendation: keep sizing stable and avoid overexposure to correlated positions.",
+  signals:
+    "📡 **Active Signals**\n\n1. **ETH/USD** — BUY (87%)\n2. **BTC/USD** — HOLD (62%)\n3. **SOL/USD** — BUY (74%)\n4. **AVAX/USD** — SELL (68%)\n\nThese are simulated fallback signals while the live AI engine is unavailable.",
 };
 
 function getMockChatResponse(message: string): string {
@@ -52,11 +56,23 @@ function getMockChatResponse(message: string): string {
   return MOCK_CHAT_RESPONSES.default;
 }
 
-// --- API functions with mock fallback ---
+function isUnavailableReply(reply: string) {
+  const lower = reply.toLowerCase();
+  return (
+    lower.includes("currently unavailable") ||
+    lower.includes("try again shortly") ||
+    lower.includes("service unavailable") ||
+    lower.includes("temporarily unavailable")
+  );
+}
+
 export async function fetchStatus() {
   try {
     const { data } = await api.get("/api/status");
-    return data;
+    return {
+      ...MOCK_STATUS,
+      ...(data || {}),
+    };
   } catch {
     return MOCK_STATUS;
   }
@@ -85,7 +101,6 @@ export async function triggerTrade(symbol: string, action: string, amount_usd: n
     const { data } = await api.post("/api/trigger-trade", { symbol, action, amount_usd });
     return data;
   } catch {
-    // Mock successful trade
     return {
       status: "executed",
       symbol,
@@ -102,13 +117,18 @@ export async function triggerTrade(symbol: string, action: string, amount_usd: n
 export async function sendChat(message: string) {
   try {
     const { data } = await api.post("/api/chat", { message });
-    // Handle various response shapes from backend
-    const reply = data.response || data.reply || data.message;
-    if (typeof reply === "string") return { response: reply };
-    return { response: JSON.stringify(data) };
+    const reply = data?.response || data?.reply || data?.message;
+
+    if (typeof reply === "string") {
+      if (isUnavailableReply(reply)) {
+        return { response: getMockChatResponse(message), mode: "fallback" as const };
+      }
+      return { response: reply, mode: "live" as const };
+    }
+
+    return { response: getMockChatResponse(message), mode: "fallback" as const };
   } catch {
-    // Mock AI response when backend is down
-    return { response: getMockChatResponse(message) };
+    return { response: getMockChatResponse(message), mode: "fallback" as const };
   }
 }
 
