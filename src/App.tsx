@@ -1,7 +1,11 @@
 import { useState, useEffect } from "react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { TooltipProvider } from "@/components/ui/tooltip";
-import { LayoutDashboard, MessageSquare, FileCode, Settings, Bot } from "lucide-react";
+import { LayoutDashboard, MessageSquare, FileCode, Settings, Bot, Shield } from "lucide-react";
+import { BlobBackground } from "@/components/vf/BlobBackground";
+import { TickerTape } from "@/components/vf/TickerTape";
+import { LiveDot } from "@/components/vf/LiveDot";
+import { useAppStore } from "@/store/useAppStore";
 import VFDashboard from "@/pages/VFDashboard";
 import VFChat from "@/pages/VFChat";
 import VFDecisions from "@/pages/VFDecisions";
@@ -9,12 +13,13 @@ import VFSettings from "@/pages/VFSettings";
 
 const queryClient = new QueryClient();
 
-type Tab = "dashboard" | "chat" | "decisions" | "settings";
+type Tab = "dashboard" | "chat" | "decisions" | "agent" | "settings";
 
 const NAV: { icon: typeof LayoutDashboard; tab: Tab; label: string }[] = [
   { icon: LayoutDashboard, tab: "dashboard", label: "Dashboard" },
   { icon: MessageSquare, tab: "chat", label: "AI Chat" },
   { icon: FileCode, tab: "decisions", label: "Decisions" },
+  { icon: Shield, tab: "agent", label: "Agent" },
   { icon: Settings, tab: "settings", label: "Settings" },
 ];
 
@@ -22,101 +27,119 @@ const PAGES: Record<Tab, React.FC> = {
   dashboard: VFDashboard,
   chat: VFChat,
   decisions: VFDecisions,
+  agent: VFSettings,
   settings: VFSettings,
 };
 
+const TICKER_DATA = [
+  { symbol: "ETH/USD", action: "BUY", price: 3412.88 },
+  { symbol: "BTC/USD", action: "HOLD", price: 67221.50 },
+  { symbol: "SOL/USD", action: "BUY", price: 162.44 },
+  { symbol: "AVAX/USD", action: "SELL", price: 34.12 },
+  { symbol: "MATIC/USD", action: "BUY", price: 0.89 },
+];
+
 export default function App() {
   const [tab, setTab] = useState<Tab>("dashboard");
-  const [clock, setClock] = useState(new Date().toLocaleTimeString());
+  const [clock, setClock] = useState("");
+  const { decisions } = useAppStore();
   const Page = PAGES[tab];
 
   useEffect(() => {
-    const iv = setInterval(() => setClock(new Date().toLocaleTimeString()), 1000);
+    const update = () => {
+      const now = new Date();
+      setClock(
+        now.toLocaleDateString("en-US", { month: "short", day: "2-digit" }).toUpperCase() +
+        " | " + now.toLocaleTimeString("en-US", { hour12: false, timeZone: "UTC" }) + " UTC"
+      );
+    };
+    update();
+    const iv = setInterval(update, 1000);
     return () => clearInterval(iv);
   }, []);
+
+  const tickerItems = decisions.length > 0
+    ? decisions.map((d: any) => ({ symbol: d.symbol, action: d.action, price: d.price }))
+    : TICKER_DATA;
 
   return (
     <QueryClientProvider client={queryClient}>
       <TooltipProvider>
-        <div className="min-h-screen flex" style={{ background: "#080B14" }}>
+        <div className="min-h-screen flex" style={{ background: "var(--vf-bg)" }}>
+          <BlobBackground />
+
           {/* Desktop Sidebar */}
-          <div className="hidden md:flex flex-col items-center fixed left-0 top-0 bottom-0 z-40" style={{ width: 72, background: "#060B14", borderRight: "1px solid #1C2333" }}>
+          <div className="hidden md:flex flex-col fixed left-0 top-0 bottom-0 z-40" style={{ width: 220, background: "rgba(6,9,16,0.95)", backdropFilter: "blur(20px)", borderRight: "1px solid var(--vf-border)" }}>
             {/* Logo */}
-            <div className="py-5 flex flex-col items-center gap-1">
-              <div className="w-10 h-10 rounded-xl flex items-center justify-center" style={{ background: "rgba(6,182,212,0.12)", border: "1px solid rgba(6,182,212,0.2)" }}>
-                <Bot size={22} style={{ color: "#06B6D4" }} />
+            <div className="px-5 py-5 flex items-center gap-3">
+              <div className="w-9 h-9 rounded-xl flex items-center justify-center" style={{ background: "var(--vf-cyan-glow)", border: "1px solid rgba(6,182,212,0.25)" }}>
+                <Bot size={20} style={{ color: "var(--vf-cyan)" }} />
               </div>
-              <span className="text-[8px] font-bold tracking-widest" style={{ color: "#06B6D4" }}>VF·AI</span>
+              <div className="leading-none">
+                <span className="text-sm font-bold" style={{ color: "var(--vf-text)" }}>VerifiForge</span>
+                <span className="text-sm font-bold" style={{ color: "var(--vf-cyan)" }}>.AI</span>
+              </div>
             </div>
-            <div style={{ width: 40, height: 1, background: "#1C2333" }} />
+
+            <div className="mx-5" style={{ height: 1, background: "var(--vf-border)" }} />
 
             {/* Nav */}
-            <nav className="flex-1 flex flex-col items-center gap-2 pt-4">
-              {NAV.map(({ icon: Icon, tab: t, label }) => {
-                const active = tab === t;
-                return (
-                  <div key={t} className="relative group">
-                    <button
-                      onClick={() => setTab(t)}
-                      className="flex items-center justify-center transition-all duration-200"
-                      style={{
-                        width: 44, height: 44, borderRadius: 12,
-                        background: active ? "rgba(6,182,212,0.12)" : "transparent",
-                        border: active ? "1px solid rgba(6,182,212,0.25)" : "1px solid transparent",
-                        boxShadow: active ? "0 0 12px rgba(6,182,212,0.15)" : "none",
-                        color: active ? "#06B6D4" : "#4A5568",
-                      }}
-                    >
-                      <Icon size={20} />
-                    </button>
-                    <div className="absolute left-full ml-3 top-1/2 -translate-y-1/2 hidden group-hover:block z-50 whitespace-nowrap px-3 py-1.5 rounded-lg text-xs" style={{ background: "#0D1117", border: "1px solid #1C2333", color: "#E5E7EB" }}>
-                      {label}
-                    </div>
-                  </div>
-                );
-              })}
+            <nav className="flex-1 flex flex-col gap-1 px-3 pt-4">
+              {NAV.map(({ icon: Icon, tab: t, label }) => (
+                <button
+                  key={t}
+                  onClick={() => setTab(t)}
+                  className={`nav-item ${tab === t ? "active" : ""}`}
+                >
+                  <Icon size={18} />
+                  {label}
+                </button>
+              ))}
             </nav>
 
             {/* Status */}
-            <div className="pb-4">
-              <div className="px-2 py-2 rounded-xl text-center" style={{ background: "rgba(16,185,129,0.08)", border: "1px solid rgba(16,185,129,0.2)" }}>
-                <div className="flex items-center gap-1 px-1">
-                  <span className="w-1.5 h-1.5 rounded-full" style={{ background: "#10B981", animation: "pulse-glow 2s infinite" }} />
-                  <span className="text-[8px] font-bold tracking-widest" style={{ color: "#10B981" }}>LIVE</span>
-                </div>
+            <div className="px-4 pb-4">
+              <div className="rounded-xl px-3 py-2.5 flex items-center gap-2" style={{ background: "rgba(16,185,129,0.06)", border: "1px solid rgba(16,185,129,0.15)" }}>
+                <LiveDot color="var(--vf-green)" />
+                <span className="text-[10px] font-bold tracking-widest" style={{ color: "var(--vf-green)" }}>ENGINE ACTIVE</span>
               </div>
             </div>
           </div>
 
           {/* Content */}
-          <div className="flex-1 flex flex-col min-w-0 md:ml-[72px]">
+          <div className="flex-1 flex flex-col min-w-0 md:ml-[220px] relative z-10">
             {/* Top Bar */}
-            <header className="sticky top-0 z-30 flex items-center justify-between px-4 md:px-6 h-14" style={{ background: "rgba(8,11,20,0.95)", backdropFilter: "blur(20px)", borderBottom: "1px solid #1C2333" }}>
-              <div className="flex items-center gap-2">
-                <Bot size={18} style={{ color: "#06B6D4" }} className="md:hidden" />
-                <span className="font-bold text-sm">VerifiForge</span>
-                <span className="text-sm" style={{ color: "#06B6D4" }}>.AI</span>
+            <header className="sticky top-0 z-30 flex items-center justify-between px-4 md:px-6 h-14" style={{ background: "rgba(6,9,16,0.92)", backdropFilter: "blur(20px)", borderBottom: "1px solid var(--vf-border)" }}>
+              <div className="flex items-center gap-2 md:hidden">
+                <Bot size={18} style={{ color: "var(--vf-cyan)" }} />
+                <span className="font-bold text-sm" style={{ color: "var(--vf-text)" }}>VF</span>
+                <span className="font-bold text-sm" style={{ color: "var(--vf-cyan)" }}>.AI</span>
               </div>
-              <div className="hidden sm:flex items-center gap-2 px-3 py-1 rounded-full" style={{ background: "rgba(16,185,129,0.08)", border: "1px solid rgba(16,185,129,0.2)" }}>
-                <span className="w-1.5 h-1.5 rounded-full" style={{ background: "#10B981" }} />
-                <span className="text-[10px] font-semibold tracking-wider" style={{ color: "#10B981" }}>OPERATIONAL</span>
+
+              <div className="hidden sm:flex items-center gap-2 px-3 py-1.5 rounded-md" style={{ background: "rgba(16,185,129,0.08)", border: "1px solid rgba(16,185,129,0.2)" }}>
+                <LiveDot color="var(--vf-green)" pulse={false} />
+                <span className="text-[10px] font-bold tracking-widest" style={{ color: "var(--vf-green)" }}>OPERATIONAL</span>
               </div>
-              <span className="font-mono text-xs" style={{ color: "#6B7B8D" }}>{clock}</span>
+
+              <span className="font-mono text-xs" style={{ color: "var(--vf-text-sec)" }}>{clock}</span>
             </header>
 
+            {/* Ticker */}
+            <TickerTape items={tickerItems} />
+
             <main className="flex-1 overflow-auto p-4 md:p-6 pb-20 md:pb-6">
-              <div key={tab} className="animate-slide-up">
+              <div key={tab} className="fade-up">
                 <Page />
               </div>
             </main>
           </div>
 
           {/* Mobile Bottom Tabs */}
-          <div className="md:hidden fixed bottom-0 left-0 right-0 z-50 flex items-center justify-around" style={{ height: 56, background: "#060B14", borderTop: "1px solid #1C2333" }}>
+          <div className="md:hidden fixed bottom-0 left-0 right-0 z-50 flex items-center justify-around" style={{ height: 56, background: "rgba(6,9,16,0.95)", backdropFilter: "blur(20px)", borderTop: "1px solid var(--vf-border)" }}>
             {NAV.map(({ icon: Icon, tab: t, label }) => (
-              <button key={t} onClick={() => setTab(t)} className="flex flex-col items-center gap-0.5 py-1 px-3">
-                <Icon size={20} style={{ color: tab === t ? "#06B6D4" : "#4A5568" }} />
-                <span className="text-[9px] font-medium" style={{ color: tab === t ? "#06B6D4" : "#4A5568" }}>{label}</span>
+              <button key={t} onClick={() => setTab(t)} className="flex flex-col items-center gap-0.5 py-1 px-2">
+                <Icon size={20} style={{ color: tab === t ? "var(--vf-cyan)" : "var(--vf-text-muted)" }} />
+                <span className="text-[9px] font-semibold" style={{ color: tab === t ? "var(--vf-cyan)" : "var(--vf-text-muted)" }}>{label}</span>
               </button>
             ))}
           </div>
