@@ -29,7 +29,7 @@ export default function VFChat() {
     setLoading(true);
     try {
       const data = await sendChat(text);
-      addChatMessage({ role: "assistant", content: data.response || data.message || JSON.stringify(data) });
+      addChatMessage({ role: "assistant", content: data.response });
     } catch (e: any) {
       addChatMessage({ role: "assistant", content: "⚠️ Failed to reach AI backend. Check your API key in Settings." });
       addLog("Chat request failed", "error");
@@ -64,7 +64,7 @@ export default function VFChat() {
               border: `1px solid ${m.role === "user" ? "#06B6D430" : "#1C2333"}`,
             }}>
               {m.role === "assistant" ? (
-                <div className="prose prose-invert prose-sm max-w-none [&_p]:my-1 [&_code]:text-cyan-400 [&_code]:bg-transparent">
+                <div className="prose prose-invert prose-sm max-w-none [&_p]:my-1 [&_code]:text-cyan-400 [&_code]:bg-transparent [&_strong]:text-[#F0F6FF] [&_li]:text-[#c9d1d9]">
                   <ReactMarkdown>{m.content}</ReactMarkdown>
                 </div>
               ) : (
@@ -98,7 +98,7 @@ export default function VFChat() {
       {/* Quick Actions */}
       <div className="flex flex-wrap gap-2 py-3">
         {QUICK_ACTIONS.map((q) => (
-          <button key={q} onClick={() => send(q)} className="px-3 py-1.5 rounded-lg text-xs transition-all hover:scale-[1.02]" style={{ background: "rgba(6,182,212,0.08)", border: "1px solid #1C2333", color: "#06B6D4" }}>
+          <button key={q} onClick={() => send(q)} className="px-3 py-1.5 rounded-lg text-xs transition-all hover:scale-[1.02] active:scale-[0.97]" style={{ background: "rgba(6,182,212,0.08)", border: "1px solid #1C2333", color: "#06B6D4" }}>
             <Sparkles size={10} className="inline mr-1" />{q}
           </button>
         ))}
@@ -114,7 +114,7 @@ export default function VFChat() {
           className="flex-1 px-4 py-3 rounded-xl text-sm outline-none font-mono"
           style={{ background: "#0D1117", border: "1px solid #1C2333", color: "#E5E7EB" }}
         />
-        <button onClick={() => send()} disabled={loading} className="px-4 rounded-xl transition-all" style={{ background: "rgba(6,182,212,0.15)", border: "1px solid #06B6D430", color: "#06B6D4" }}>
+        <button onClick={() => send()} disabled={loading} className="px-4 rounded-xl transition-all active:scale-[0.95]" style={{ background: "rgba(6,182,212,0.15)", border: "1px solid #06B6D430", color: "#06B6D4" }}>
           <Send size={18} />
         </button>
       </div>

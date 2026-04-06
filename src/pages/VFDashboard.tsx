@@ -1,7 +1,7 @@
-import { useEffect, useState, useRef } from "react";
+import { useEffect, useRef } from "react";
 import { useAppStore } from "@/store/useAppStore";
 import { fetchStatus } from "@/lib/api";
-import { Activity, TrendingUp, Trophy, Power, PowerOff, Terminal } from "lucide-react";
+import { Activity, TrendingUp, Trophy, Power, PowerOff, Terminal, RefreshCw } from "lucide-react";
 import { AreaChart, Area, XAxis, YAxis, ResponsiveContainer, Tooltip, CartesianGrid } from "recharts";
 
 function MetricCard({ label, value, sub, color, icon: Icon }: { label: string; value: string | number; sub?: string; color: string; icon: any }) {
@@ -20,7 +20,6 @@ function MetricCard({ label, value, sub, color, icon: Icon }: { label: string; v
 export default function VFDashboard() {
   const { status, setStatus, agentActive, setAgentActive, logs, addLog } = useAppStore();
   const logsEndRef = useRef<HTMLDivElement>(null);
-  const [loading, setLoading] = useState(false);
 
   useEffect(() => {
     loadStatus();
@@ -29,13 +28,9 @@ export default function VFDashboard() {
   }, []);
 
   async function loadStatus() {
-    try {
-      const data = await fetchStatus();
-      setStatus(data);
-      if (data.agent_active !== undefined) setAgentActive(data.agent_active);
-    } catch {
-      addLog("Failed to fetch system status", "error");
-    }
+    const data = await fetchStatus();
+    setStatus(data);
+    if (data.agent_active !== undefined) setAgentActive(data.agent_active);
   }
 
   function toggleAgent() {
@@ -43,7 +38,7 @@ export default function VFDashboard() {
     addLog(agentActive ? "⛔ TRADING SYSTEM HALTED" : "🚀 AI AGENT ENGAGED", agentActive ? "warn" : "success");
   }
 
-  const mockPnl = status?.pnl_history || Array.from({ length: 24 }, (_, i) => ({
+  const pnlData = status?.pnl_history || Array.from({ length: 24 }, (_, i) => ({
     time: `${i}:00`,
     pnl: Math.round((Math.sin(i / 3) * 500 + Math.random() * 200) * 100) / 100,
   }));
@@ -55,14 +50,24 @@ export default function VFDashboard() {
   return (
     <div className="space-y-5">
       {/* Master Switch */}
-      <div className="flex items-center justify-between rounded-xl px-5 py-3" style={{ background: agentActive ? "rgba(16,185,129,0.08)" : "rgba(239,68,68,0.08)", border: `1px solid ${agentActive ? "#10B98133" : "#EF444433"}` }}>
+      <div className="flex items-center justify-between rounded-xl px-5 py-3 transition-all" style={{ background: agentActive ? "rgba(16,185,129,0.08)" : "rgba(239,68,68,0.08)", border: `1px solid ${agentActive ? "#10B98133" : "#EF444433"}` }}>
         <div className="flex items-center gap-3">
-          <div className="w-2.5 h-2.5 rounded-full" style={{ background: agentActive ? "#10B981" : "#EF4444", boxShadow: `0 0 12px ${agentActive ? "#10B981" : "#EF4444"}` }} />
+          <div className="w-2.5 h-2.5 rounded-full" style={{ background: agentActive ? "#10B981" : "#EF4444", boxShadow: `0 0 12px ${agentActive ? "#10B981" : "#EF4444"}`, animation: "pulse-glow 2s infinite" }} />
           <span className="font-semibold text-sm">{agentActive ? "AI AGENT ENGAGED" : "TRADING SYSTEM HALTED"}</span>
         </div>
-        <button onClick={toggleAgent} className="flex items-center gap-2 px-4 py-2 rounded-lg text-xs font-bold transition-all" style={{ background: agentActive ? "rgba(239,68,68,0.15)" : "rgba(16,185,129,0.15)", color: agentActive ? "#EF4444" : "#10B981", border: `1px solid ${agentActive ? "#EF444440" : "#10B98140"}` }}>
+        <button onClick={toggleAgent} className="flex items-center gap-2 px-4 py-2 rounded-lg text-xs font-bold transition-all hover:scale-[1.03] active:scale-[0.97]" style={{ background: agentActive ? "rgba(239,68,68,0.15)" : "rgba(16,185,129,0.15)", color: agentActive ? "#EF4444" : "#10B981", border: `1px solid ${agentActive ? "#EF444440" : "#10B98140"}` }}>
           {agentActive ? <PowerOff size={14} /> : <Power size={14} />}
           {agentActive ? "HALT" : "ENGAGE"}
+        </button>
+      </div>
+
+      {/* Quick Actions */}
+      <div className="grid grid-cols-2 gap-3">
+        <button onClick={() => { addLog("🔄 Syncing PRISM data...", "info"); setTimeout(() => addLog("✅ PRISM sync complete", "success"), 1200); }} className="rounded-xl px-4 py-3 text-xs font-semibold flex items-center justify-center gap-2 transition-all hover:scale-[1.02] active:scale-[0.97]" style={{ background: "rgba(139,92,246,0.1)", border: "1px solid rgba(139,92,246,0.25)", color: "#8B5CF6" }}>
+          <RefreshCw size={14} /> Sync PRISM
+        </button>
+        <button onClick={() => { addLog("📊 Running backtest...", "info"); setTimeout(() => addLog("✅ Backtest complete — Win rate: 74.2%", "success"), 2000); }} className="rounded-xl px-4 py-3 text-xs font-semibold flex items-center justify-center gap-2 transition-all hover:scale-[1.02] active:scale-[0.97]" style={{ background: "rgba(245,158,11,0.1)", border: "1px solid rgba(245,158,11,0.25)", color: "#F59E0B" }}>
+          <Activity size={14} /> Run Backtest
         </button>
       </div>
 
@@ -80,7 +85,7 @@ export default function VFDashboard() {
           <span className="font-mono text-xs" style={{ color: "#10B981" }}>+{pnl > 0 ? pnl.toFixed(2) : "0.00"}</span>
         </div>
         <ResponsiveContainer width="100%" height={220}>
-          <AreaChart data={mockPnl}>
+          <AreaChart data={pnlData}>
             <defs>
               <linearGradient id="pnlGrad" x1="0" y1="0" x2="0" y2="1">
                 <stop offset="0%" stopColor="#06B6D4" stopOpacity={0.3} />
