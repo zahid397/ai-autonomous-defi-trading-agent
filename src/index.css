@@ -1,4 +1,4 @@
-@import url('https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=JetBrains+Mono:wght@400;600;700&family=Exo+2:wght@300;400;500;600&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&display=swap');
 
 @tailwind base;
 @tailwind components;
@@ -6,53 +6,35 @@
 
 @layer base {
   :root {
-    --background: 216 50% 4%;
-    --foreground: 207 80% 95%;
-    --card: 216 40% 8%;
-    --card-foreground: 207 80% 95%;
-    --popover: 216 40% 8%;
-    --popover-foreground: 207 80% 95%;
-    --primary: 187 100% 50%;
-    --primary-foreground: 216 50% 4%;
-    --secondary: 216 33% 10%;
-    --secondary-foreground: 210 40% 75%;
-    --muted: 216 25% 12%;
-    --muted-foreground: 210 30% 45%;
-    --accent: 216 33% 10%;
-    --accent-foreground: 207 80% 95%;
-    --destructive: 345 100% 60%;
+    --background: 220 20% 4%;
+    --foreground: 210 40% 92%;
+    --card: 215 28% 7%;
+    --card-foreground: 210 40% 92%;
+    --popover: 215 28% 7%;
+    --popover-foreground: 210 40% 92%;
+    --primary: 187 94% 43%;
+    --primary-foreground: 220 20% 4%;
+    --secondary: 215 25% 12%;
+    --secondary-foreground: 210 30% 70%;
+    --muted: 215 20% 14%;
+    --muted-foreground: 215 15% 50%;
+    --accent: 215 25% 12%;
+    --accent-foreground: 210 40% 92%;
+    --destructive: 0 84% 60%;
     --destructive-foreground: 0 0% 100%;
-    --border: 213 60% 15%;
-    --input: 213 60% 15%;
-    --ring: 187 100% 50%;
+    --border: 215 30% 16%;
+    --input: 215 30% 16%;
+    --ring: 187 94% 43%;
     --radius: 0.5rem;
 
-    --apex-bg: 216 50% 4%;
-    --apex-panel: 216 40% 8%;
-    --apex-elevated: 216 35% 11%;
-    --apex-surface: 216 43% 6%;
-    --apex-border: 213 60% 15%;
-    --apex-border-glow: 213 65% 27%;
-    --apex-cyan: 187 100% 50%;
-    --apex-cyan-dim: 187 100% 40%;
-    --apex-green: 153 100% 50%;
-    --apex-blue: 218 100% 58%;
-    --apex-purple: 262 100% 59%;
-    --apex-red: 345 100% 60%;
-    --apex-gold: 51 100% 50%;
-    --apex-text: 207 80% 95%;
-    --apex-text-mid: 210 40% 75%;
-    --apex-text-muted: 210 25% 42%;
-    --apex-text-dim: 210 50% 24%;
-
-    --sidebar-background: 216 43% 6%;
-    --sidebar-foreground: 210 25% 42%;
-    --sidebar-primary: 187 100% 50%;
+    --sidebar-background: 220 25% 5%;
+    --sidebar-foreground: 215 15% 50%;
+    --sidebar-primary: 187 94% 43%;
     --sidebar-primary-foreground: 0 0% 100%;
-    --sidebar-accent: 216 33% 10%;
-    --sidebar-accent-foreground: 207 80% 95%;
-    --sidebar-border: 213 60% 15%;
-    --sidebar-ring: 187 100% 50%;
+    --sidebar-accent: 215 25% 12%;
+    --sidebar-accent-foreground: 210 40% 92%;
+    --sidebar-border: 215 30% 16%;
+    --sidebar-ring: 187 94% 43%;
   }
 }
 
@@ -62,78 +44,36 @@
   }
   body {
     @apply bg-background text-foreground;
-    font-family: 'Exo 2', system-ui, sans-serif;
-    background-color: hsl(216 50% 4%);
-    background-image:
-      radial-gradient(rgba(0,229,255,0.05) 1px, transparent 1px);
-    background-size: 32px 32px;
+    font-family: 'Inter', system-ui, sans-serif;
+    background-color: #080B14;
   }
 }
 
-/* Glow orbs */
-body::before,
-body::after {
-  content: '';
-  position: fixed;
-  border-radius: 50%;
-  pointer-events: none;
-  z-index: 0;
-}
-body::before {
-  top: -200px; left: -200px;
-  width: 500px; height: 500px;
-  background: radial-gradient(circle, rgba(0,229,255,0.04), transparent 70%);
-  filter: blur(80px);
-}
-body::after {
-  bottom: -150px; right: -150px;
-  width: 400px; height: 400px;
-  background: radial-gradient(circle, rgba(0,255,136,0.03), transparent 70%);
-  filter: blur(60px);
+.font-mono {
+  font-family: 'JetBrains Mono', monospace;
 }
 
-/* Keyframes */
-@keyframes scanLine {
-  0% { top: -2px; opacity: 0.4; }
-  100% { top: 100%; opacity: 0; }
-}
-@keyframes pulseDot {
-  0%,100% { opacity: 1; transform: scale(1); }
-  50% { opacity: 0.3; transform: scale(0.5); }
-}
-@keyframes glowPulse {
-  0%,100% { opacity: 0.6; }
+@keyframes pulse-glow {
+  0%, 100% { opacity: 0.6; }
   50% { opacity: 1; }
 }
-@keyframes tickerScroll {
-  from { transform: translateX(0); }
-  to { transform: translateX(-50%); }
-}
-@keyframes hologram {
-  0%,100% { opacity: 1; }
-  92% { opacity: 1; }
-  95% { opacity: 0.4; }
-  97% { opacity: 1; }
-  99% { opacity: 0.6; }
-}
-@keyframes gradientShift {
-  0% { background-position: 0% 50%; }
-  50% { background-position: 100% 50%; }
-  100% { background-position: 0% 50%; }
-}
-@keyframes pulseRing {
-  0% { transform: scale(1); opacity: 0.6; }
-  100% { transform: scale(2.5); opacity: 0; }
-}
-@keyframes spinSlow {
-  from { transform: rotate(0deg); }
-  to { transform: rotate(360deg); }
-}
-@keyframes blinkCursor {
-  0%,100% { border-color: hsl(187 100% 50%); }
-  50% { border-color: transparent; }
+
+@keyframes slide-up {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: translateY(0); }
 }
 
-.font-orbitron { font-family: 'Orbitron', monospace; }
-.font-mono { font-family: 'JetBrains Mono', monospace; }
-.font-exo { font-family: 'Exo 2', sans-serif; }
+.animate-slide-up {
+  animation: slide-up 0.3s ease-out;
+}
+
+.scrollbar-thin::-webkit-scrollbar {
+  width: 4px;
+}
+.scrollbar-thin::-webkit-scrollbar-track {
+  background: transparent;
+}
+.scrollbar-thin::-webkit-scrollbar-thumb {
+  background: #1C2333;
+  border-radius: 2px;
+}
