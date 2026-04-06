@@ -1,79 +1,50 @@
 
 
-# VerifiForge AI — Premium Terminal Rebuild
+# Fix Animations — Smooth & Subtle, Not Overwhelming
 
-## What This Does
-Overhaul the entire UI into a premium quant-terminal with animated blob backgrounds, scanline effects, ticker tape, hero banner, and a fully working mock backend fallback — matching the screenshots and PDF you provided.
+## Problem
+The current UI has too many competing animations running simultaneously: morphing blobs, orbiting rings, glitch text, particles drifting, grid moving, scanlines sweeping, wave dividers pulsing, and elements floating. This creates visual chaos instead of a premium feel.
+
+## Approach
+Reduce and refine — keep the dark sci-fi aesthetic but make animations subtle, smooth, and purposeful. Only one or two ambient effects in the background; page content uses simple fade-in on mount only (not continuously looping).
 
 ## Changes
 
-### 1. Design Foundation (`src/index.css`)
-- Replace current styles with the full design system from your code: Syne + DM Mono fonts, blob morph keyframes, scanline, grid move, pulse ring, glitch, shimmer, ticker animations
-- Add all utility classes: `.card`, `.pill-*`, `.btn-primary`, `.btn-ghost`, `.nav-item`, `.table`, `.skeleton`, `.fade-up`, `.slide-in`, `.modal`, `.grid-bg`, `.ticker-wrap`
-- CSS variables: `--bg: #060910`, `--surface: #0B0F1A`, `--card: #0D1320`, `--cyan`, `--green`, `--red`, `--amber`
+### 1. `src/index.css` — Tone Down Animations
+- **Slow down blob morphs** — increase durations to 30-40s, reduce scale variation to ±2% (currently ±10%)
+- **Remove grid movement** — make `.grid-bg` static (remove `gridMove` animation), reduce opacity to 0.15
+- **Remove glitch text** — replace `.glitch-text` with no animation (just the text)
+- **Simplify scanline** — slow to 12s, reduce opacity to 0.08
+- **Remove orbit ring animations** — they compete with blobs
+- **Remove particle drift** — too many moving elements
+- **Simplify `fadeUp`** — reduce distance from 32px to 16px, keep 0.5s duration
+- **Remove `float`, `floatSlow`, `breathe`** animations from utility classes
+- **Keep `shimmer`** for skeleton loading (functional)
+- **Keep `ticker`** for price tape (functional)
+- **Simplify `ringPulse`** — reduce max scale from 2.5 to 1.8
+- **Remove `.vf-card-glow::before` borderGlow animation** — use a static subtle gradient border instead
+- **Remove hover transforms** on `.nav-item` (the translateX) — keep only color/bg change
+- **Remove `.hover-lift` translateY** — keep just subtle box-shadow on hover
 
-### 2. Background & Layout Components
-- **`src/components/vf/BlobBackground.tsx`** — fixed full-screen layer with 3 morphing gradient blobs + grid overlay + scanline
-- **`src/components/vf/TickerTape.tsx`** — auto-scrolling horizontal ticker showing latest decisions with colored action dots
-- **`src/components/vf/HeroBanner.tsx`** — hero section with internal blob, grid overlay, agent status, address, live dot, connection status
-- **`src/components/vf/StatusPill.tsx`** — reusable pill for BUY/SELL/HOLD/RUNNING/ONLINE etc.
-- **`src/components/vf/MetricCard.tsx`** — card with skeleton loading, fade-up animation, color accent
-- **`src/components/vf/AlertBanner.tsx`** — degraded mode warning banner
-- **`src/components/vf/CopyButton.tsx`** — clipboard copy with checkmark feedback
+### 2. `src/components/vf/BlobBackground.tsx` — Fewer Elements
+- Keep only 2 blobs (cyan + indigo), remove green and purple blobs
+- Remove all 5 floating particles
+- Keep scanline but with reduced opacity
+- Keep static grid (no animation)
 
-### 3. App Shell (`src/App.tsx`)
-- Add `BlobBackground` as fixed layer behind everything
-- Add `TickerTape` between top nav and content area, fed by decisions from store
-- Upgrade sidebar nav items to use `.nav-item` class with left-border active state
-- Add "Agent" tab (5th tab) for settings/agent config
+### 3. `src/components/vf/HeroBanner.tsx` — Clean & Still
+- Remove orbit rings container entirely
+- Remove floating particles inside banner
+- Remove glitch-text class from heading
+- Keep 1 subtle blob inside (cyan only), remove other 2
+- Remove wave-divider
 
-### 4. Dashboard (`src/pages/VFDashboard.tsx`)
-- Add `HeroBanner` at top with agent name, address, connection dot, status pills
-- Add `AlertBanner` when backend is degraded
-- Upgrade metric cards with skeleton loading states and staggered fade-up delays
-- Add "Auto-scroll" toggle and "Export CSV" button to terminal footer
-- All buttons (Engage/Halt, Sync PRISM, Run Backtest) remain functional with log feedback
+### 4. Touch-up Pages
+- In `VFDashboard.tsx`, `VFChat.tsx`, `VFDecisions.tsx`, `VFSettings.tsx`: ensure fade-up classes only trigger once on mount (they already use `both` fill-mode, which is correct). No continuous looping animations on content elements.
 
-### 5. Decisions (`src/pages/VFDecisions.tsx`)
-- Add search/filter bar: symbol text input + BUY/SELL/HOLD filter pills
-- Add "Analyze with AI" button on each decision card (switches to chat tab with pre-filled query)
-- Add count badge in header + "last updated" timestamp
-
-### 6. Artifacts — Scanner Effect
-- Make artifact cards expandable (click to toggle detail view)
-- On expand: show full hash, validation hash, raw_data fields, nonce, slippage
-- Animate a glowing cyan scanline across the card on expansion
-- Add "Verify On-Chain" and "Download JSON" buttons in expanded view
-
-### 7. Chat (`src/pages/VFChat.tsx`)
-- Add "Data Science Core" status bar at top (PRISM nodes synced, market sentiment pill)
-- Ensure newline support in messages
-- Quick action prompts upgraded with pill styling
-
-### 8. Agent/Settings (`src/pages/VFSettings.tsx`)
-- Identity card: agent address, reputation score, total trades
-- Toggles: Autonomous Execution, High-Frequency Mode
-- Slider: Risk Threshold (0-100)
-- "Force Buy" / "Force Sell" buttons with confirm modal
-- Theme swatches section: Cyan, Purple, Emerald, Amber (updates `--cyan` CSS variable)
-- Dynamic PnL warning card when HF mode is on
-
-### 9. Mock Backend (`src/lib/api.ts`)
-- Already has fallback — enhance with the richer mock data from user's snippet (momentum, risk_score, reasoning fields on decisions; validation_hash, raw_data on artifacts)
-- Add 4-second timeout race for all API calls
-- Console warn on fallback activation
-
-## Technical Details
-- No new npm dependencies needed (Syne/DM Mono via Google Fonts CSS import)
-- All animations via CSS keyframes in index.css
-- Zustand store extended with `accentColor` field for theme swatches
-- Blob animations use `border-radius` morphing + `filter: blur()` for organic feel
-- Scanner effect: CSS pseudo-element with `translateY` animation on `.card-expanding` class
-
-## Implementation Order
-1. `index.css` — full design system replacement
-2. Shared components (BlobBackground, TickerTape, HeroBanner, StatusPill, MetricCard, etc.)
-3. `App.tsx` — shell with blob bg + ticker + 5-tab nav
-4. Dashboard + Decisions pages
-5. Artifacts (expandable + scanner) + Chat + Agent/Settings
+## Result
+- Background: 2 slow-morphing blobs + faint static grid + very subtle scanline
+- Content: single smooth fade-in on mount, no looping animations on text/cards
+- Interactions: simple color transitions on hover, no translateY lifts
+- Functional animations preserved: ticker tape, skeleton shimmer, progress bars
 
