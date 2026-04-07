@@ -6,6 +6,7 @@ import { BlobBackground } from "@/components/vf/BlobBackground";
 import { TickerTape } from "@/components/vf/TickerTape";
 import { LiveDot } from "@/components/vf/LiveDot";
 import { useAppStore } from "@/store/useAppStore";
+import { motion, AnimatePresence } from "framer-motion";
 import VFDashboard from "@/pages/VFDashboard";
 import VFChat from "@/pages/VFChat";
 import VFDecisions from "@/pages/VFDecisions";
@@ -39,6 +40,13 @@ const TICKER_DATA = [
   { symbol: "MATIC/USD", action: "BUY", price: 0.89 },
 ];
 
+const pageTransition = {
+  initial: { opacity: 0, x: 24 },
+  animate: { opacity: 1, x: 0 },
+  exit: { opacity: 0, x: -24 },
+  transition: { duration: 0.3, ease: [0.22, 1, 0.36, 1] as [number, number, number, number] },
+};
+
 export default function App() {
   const [tab, setTab] = useState<Tab>("dashboard");
   const [clock, setClock] = useState("");
@@ -70,7 +78,6 @@ export default function App() {
 
           {/* Desktop Sidebar */}
           <div className="hidden md:flex flex-col fixed left-0 top-0 bottom-0 z-40" style={{ width: 220, background: "rgba(6,9,16,0.95)", backdropFilter: "blur(20px)", borderRight: "1px solid var(--vf-border)" }}>
-            {/* Logo */}
             <div className="px-5 py-5 flex items-center gap-3">
               <div className="w-9 h-9 rounded-xl flex items-center justify-center" style={{ background: "var(--vf-cyan-glow)", border: "1px solid rgba(6,182,212,0.25)" }}>
                 <Bot size={20} style={{ color: "var(--vf-cyan)" }} />
@@ -83,7 +90,6 @@ export default function App() {
 
             <div className="mx-5" style={{ height: 1, background: "var(--vf-border)" }} />
 
-            {/* Nav */}
             <nav className="flex-1 flex flex-col gap-1 px-3 pt-4">
               {NAV.map(({ icon: Icon, tab: t, label }) => (
                 <button
@@ -97,7 +103,6 @@ export default function App() {
               ))}
             </nav>
 
-            {/* Status */}
             <div className="px-4 pb-4">
               <div className="rounded-xl px-3 py-2.5 flex items-center gap-2" style={{ background: "rgba(16,185,129,0.06)", border: "1px solid rgba(16,185,129,0.15)" }}>
                 <LiveDot color="var(--vf-green)" />
@@ -108,7 +113,6 @@ export default function App() {
 
           {/* Content */}
           <div className="flex-1 flex flex-col min-w-0 md:ml-[220px] relative z-10">
-            {/* Top Bar */}
             <header className="sticky top-0 z-30 flex items-center justify-between px-4 md:px-6 h-14" style={{ background: "rgba(6,9,16,0.92)", backdropFilter: "blur(20px)", borderBottom: "1px solid var(--vf-border)" }}>
               <div className="flex items-center gap-2 md:hidden">
                 <Bot size={18} style={{ color: "var(--vf-cyan)" }} />
@@ -124,13 +128,20 @@ export default function App() {
               <span className="font-mono text-xs" style={{ color: "var(--vf-text-sec)" }}>{clock}</span>
             </header>
 
-            {/* Ticker */}
             <TickerTape items={tickerItems} />
 
             <main className="flex-1 overflow-auto p-4 md:p-6 pb-20 md:pb-6">
-              <div key={tab} className="fade-up">
-                <Page />
-              </div>
+              <AnimatePresence mode="wait">
+                <motion.div
+                  key={tab}
+                  initial={pageTransition.initial}
+                  animate={pageTransition.animate}
+                  exit={pageTransition.exit}
+                  transition={pageTransition.transition}
+                >
+                  <Page />
+                </motion.div>
+              </AnimatePresence>
             </main>
           </div>
 
