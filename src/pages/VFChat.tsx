@@ -47,7 +47,7 @@ export default function VFChat() {
       {/* Status Bar */}
       <div className="flex items-center justify-between px-1 pb-3 mb-3 fade-up" style={{ borderBottom: "1px solid var(--vf-border)" }}>
         <div className="flex items-center gap-2">
-          <div className="w-7 h-7 rounded-lg flex items-center justify-center breathe" style={{ background: "var(--vf-cyan-glow)" }}>
+          <div className="w-7 h-7 rounded-lg flex items-center justify-center" style={{ background: "var(--vf-cyan-glow)" }}>
             <Bot size={14} style={{ color: "var(--vf-cyan)" }} />
           </div>
           <div>
@@ -71,26 +71,24 @@ export default function VFChat() {
         {chatMessages.length === 0 && (
           <div className="flex flex-col items-center justify-center h-full gap-5 text-center fade-up">
             <div className="relative">
-              <div className="w-20 h-20 rounded-2xl flex items-center justify-center float-anim" style={{ background: "var(--vf-cyan-glow)", border: "1px solid rgba(6,182,212,0.25)" }}>
+              <div className="w-20 h-20 rounded-2xl flex items-center justify-center" style={{ background: "var(--vf-cyan-glow)", border: "1px solid rgba(6,182,212,0.25)" }}>
                 <Bot size={32} style={{ color: "var(--vf-cyan)" }} />
               </div>
-              {/* Orbit ring around icon */}
-              <div className="absolute inset-[-12px] rounded-full orbit-ring" style={{ border: "1px dashed rgba(6,182,212,0.15)" }} />
             </div>
             <div>
-              <p className="font-bold text-base glitch-text">VerifiForge AI Assistant</p>
+              <p className="font-bold text-base">VerifiForge AI Assistant</p>
               <p className="text-xs mt-1.5" style={{ color: "var(--vf-text-sec)" }}>Ask about markets, trades, signals, or risk analysis</p>
             </div>
           </div>
         )}
         {chatMessages.map((m, i) => (
-          <div key={i} className={`flex gap-3 ${m.role === "user" ? "justify-end slide-in-right" : "slide-in"}`}>
+          <div key={i} className={`flex gap-3 ${m.role === "user" ? "justify-end fade-up" : "slide-in"}`}>
             {m.role === "assistant" && (
               <div className="w-7 h-7 rounded-lg flex items-center justify-center flex-shrink-0 mt-1" style={{ background: "var(--vf-cyan-glow)" }}>
                 <Bot size={14} style={{ color: "var(--vf-cyan)" }} />
               </div>
             )}
-            <div className="max-w-[80%] rounded-xl px-4 py-3 text-sm hover-lift" style={{
+            <div className="max-w-[80%] rounded-xl px-4 py-3 text-sm" style={{
               background: m.role === "user" ? "rgba(6,182,212,0.1)" : "var(--vf-card)",
               border: `1px solid ${m.role === "user" ? "rgba(6,182,212,0.2)" : "var(--vf-border)"}`,
             }}>

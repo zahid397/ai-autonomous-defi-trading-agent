@@ -65,7 +65,7 @@ export default function VFDashboard() {
       )}
 
       {/* Master Switch */}
-      <div className="flex items-center justify-between rounded-xl px-5 py-3 transition-all fade-up-2 hover-lift" style={{
+      <div className="flex items-center justify-between rounded-xl px-5 py-3 transition-all fade-up-2" style={{
         background: agentActive ? "rgba(16,185,129,0.06)" : "rgba(239,68,68,0.06)",
         border: `1px solid ${agentActive ? "rgba(16,185,129,0.2)" : "rgba(239,68,68,0.2)"}`,
       }}>
@@ -150,7 +150,7 @@ export default function VFDashboard() {
         <div className="p-4 max-h-[240px] overflow-y-auto scrollbar-thin space-y-1">
           {logs.length === 0 && <p className="font-mono text-xs" style={{ color: "var(--vf-text-muted)" }}>Waiting for system events...</p>}
           {logs.map((l) => (
-            <div key={l.id} className="font-mono text-xs flex gap-2 animate-slide-up">
+            <div key={l.id} className="font-mono text-xs flex gap-2 fade-up">
               <span style={{ color: "var(--vf-text-muted)" }}>{new Date(l.timestamp).toLocaleTimeString()}</span>
               <span style={{ color: l.level === "error" ? "var(--vf-red)" : l.level === "warn" ? "var(--vf-amber)" : l.level === "success" ? "var(--vf-green)" : "var(--vf-cyan)" }}>
                 {l.message}

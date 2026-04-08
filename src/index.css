@@ -154,9 +154,16 @@
   background: var(--vf-card);
   border: 1px solid var(--vf-border);
   border-radius: 14px;
-  transition: border-color 0.2s;
+  transition: border-color 0.2s, box-shadow 0.3s;
 }
-.vf-card:hover { border-color: var(--vf-border-hover); }
+.vf-card:hover { border-color: var(--vf-border-hover); box-shadow: 0 0 20px rgba(6,182,212,0.06); }
+
+/* ── Hover glow ── */
+.hover-glow { transition: box-shadow 0.3s; }
+.hover-glow:hover { box-shadow: 0 0 16px rgba(6,182,212,0.08); }
+
+/* ── Fade in scale ── */
+.fade-in-scale { animation: fadeIn 0.3s ease both; }
 
 .vf-card-glow {
   position: relative;
