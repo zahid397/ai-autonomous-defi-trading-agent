@@ -83,8 +83,8 @@ export default function App() {
                 <Bot size={20} style={{ color: "var(--vf-cyan)" }} />
               </div>
               <div className="leading-none">
-                <span className="text-sm font-bold" style={{ color: "var(--vf-text)" }}>VerifiForge</span>
-                <span className="text-sm font-bold" style={{ color: "var(--vf-cyan)" }}>.AI</span>
+                <span className="text-sm font-bold" style={{ color: "var(--vf-text)" }}>AI Autonomous</span>
+                <span className="text-sm font-bold" style={{ color: "var(--vf-cyan)" }}> DeFi</span>
               </div>
             </div>
 
@@ -116,8 +116,8 @@ export default function App() {
             <header className="sticky top-0 z-30 flex items-center justify-between px-4 md:px-6 h-14" style={{ background: "rgba(6,9,16,0.92)", backdropFilter: "blur(20px)", borderBottom: "1px solid var(--vf-border)" }}>
               <div className="flex items-center gap-2 md:hidden">
                 <Bot size={18} style={{ color: "var(--vf-cyan)" }} />
-                <span className="font-bold text-sm" style={{ color: "var(--vf-text)" }}>VF</span>
-                <span className="font-bold text-sm" style={{ color: "var(--vf-cyan)" }}>.AI</span>
+                <span className="font-bold text-sm" style={{ color: "var(--vf-text)" }}>AI</span>
+                <span className="font-bold text-sm" style={{ color: "var(--vf-cyan)" }}>DeFi</span>
               </div>
 
               <div className="hidden sm:flex items-center gap-2 px-3 py-1.5 rounded-md" style={{ background: "rgba(16,185,129,0.08)", border: "1px solid rgba(16,185,129,0.2)" }}>

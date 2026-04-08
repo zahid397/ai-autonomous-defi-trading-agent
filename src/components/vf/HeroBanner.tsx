@@ -10,7 +10,7 @@ interface HeroBannerProps {
   backendOnline?: boolean;
 }
 
-export function HeroBanner({ agentName = "VerifiForge AI", address = "0x742d35Cc6634C0532925a3b8D4C9b2E6d8f3C7B", status = "RUNNING", dryRun = true, backendOnline = false }: HeroBannerProps) {
+export function HeroBanner({ agentName = "AI Autonomous DeFi Trading Agent", address = "0x742d35Cc6634C0532925a3b8D4C9b2E6d8f3C7B", status = "RUNNING", dryRun = true, backendOnline = false }: HeroBannerProps) {
   const shortAddr = address ? `${address.slice(0, 6)}…${address.slice(-4)}` : "—";
   const [tick, setTick] = useState(0);
 
