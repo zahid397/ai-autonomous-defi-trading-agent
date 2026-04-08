@@ -138,7 +138,7 @@ export default function VFSettings() {
       </div>
 
       {/* Vault */}
-      <div className="vf-card p-5 fade-up-3 hover-lift">
+      <div className="vf-card p-5 fade-up-3">
         <div className="flex items-center gap-2 mb-4">
           <Wallet size={18} style={{ color: "var(--vf-green)" }} />
           <span className="font-semibold text-sm">Vault Balance</span>

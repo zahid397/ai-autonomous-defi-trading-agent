@@ -181,7 +181,7 @@ export default function VFDecisions() {
               <div
                 key={a.id}
                 onClick={() => setExpandedArtifact(expanded ? null : a.id)}
-                className={`vf-card p-4 cursor-pointer fade-up ${expanded ? "card-expanding" : ""}`}
+                className="vf-card p-4 cursor-pointer fade-up"
                 style={{ animationDelay: `${idx * 0.05}s` }}
               >
                 <div className="flex items-center justify-between mb-3">
