@@ -22,7 +22,7 @@ export function HeroBanner({ agentName = "VerifiForge AI", address = "0x742d35Cc
   return (
     <div className="relative rounded-2xl overflow-hidden vf-card-glow" style={{ padding: "44px 40px 40px", marginBottom: 24 }}>
       {/* Single subtle ambient blob */}
-      <div className="absolute pointer-events-none" style={{ width: 400, height: 400, top: -80, right: -60, background: "radial-gradient(circle, rgba(6,182,212,0.10) 0%, transparent 65%)", animation: "blobMorph1 35s ease-in-out infinite", filter: "blur(40px)" }} />
+      <div className="absolute pointer-events-none rounded-full" style={{ width: 400, height: 400, top: -80, right: -60, background: "radial-gradient(circle, rgba(6,182,212,0.10) 0%, transparent 65%)", animation: "blobDrift1 25s ease-in-out infinite", filter: "blur(40px)" }} />
 
       {/* Grid overlay */}
       <div className="absolute inset-0 pointer-events-none" style={{ backgroundImage: "linear-gradient(rgba(255,255,255,0.02) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,0.02) 1px, transparent 1px)", backgroundSize: "30px 30px" }} />
